@@ -65,6 +65,7 @@ const places = {
   digit: box(300, 200, 12, 28),
   // Right above the button in the middle, as in a small window.
   near: box(736, 380, 8, 28),
+  keycap: box(690, 420, 60, 60),
   cursor: box(330, 190, 4, 44),
   ring: box(690, 420, 60, 4),
   search: box(900, 400, 300, 32),
@@ -317,6 +318,49 @@ test("a click counts on a wide screen when a small window shows what it did", as
   // The button itself still doesn't count.
   assert.equal(await works(2560, "ring"), false);
 });
+test("a button that flashes and returns to normal does not confirm a click", async () => {
+  const step = { ...click, effect: "none" };
+  for (const how of [{ arrived: true }, { handed: true }]) {
+    for (const digit of [false, true]) {
+      const desk = desktop();
+      await desk.look();
+      await desk.guard.before(step, fine);
+      const hand = { ...desk.guard.hands(), own: {} };
+      desk.draw("keycap", 0);
+      desk.onWait = () => {
+        desk.draw("keycap", 240);
+        if (digit) desk.draw("digit", 0);
+      };
+      await desk.guard.after(step, false, { settle: true, hand, ...how });
+      assert.equal(desk.guard.doubtful, !digit);
+      await desk.look();
+      const next = desk.guard.before(step, fine);
+      if (digit) await next;
+      else await assert.rejects(next, /no visible effect/);
+    }
+  }
+});
+
+test("a brief button flash doesn't release the next keys", async () => {
+  for (const how of [
+    { handed: true },
+    { arrived: true, still: async () => false },
+  ]) {
+    const desk = desktop();
+    await desk.look();
+    await desk.guard.before(click, fine);
+    desk.draw("keycap", 0);
+    desk.onWait = () => desk.draw("keycap", 240);
+    const said = await desk.guard.after(click, enter, {
+      settle: true,
+      hand: { keys: true, own: {} },
+      ...how,
+    });
+    assert.match(said, /Remaining actions were skipped/);
+    await assert.rejects(desk.guard.before(enter, fine), /Waiting/);
+  }
+});
+
 test("the same click isn't sent again if something else can be the reason for a change", async () => {
   const arrow = { ...click, effect: "none" };
   let shade = 0;
