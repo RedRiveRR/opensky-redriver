@@ -597,6 +597,8 @@ On compatible gateways, OpenAI Responses and local vision connections, Opensky o
 
 **A closer look before a click.** In a picture of the whole screen, the private AI, Ollama and MonstarX Studio find the right window but often press the button beside the one they want. A Calculator on a very wide screen is only as big as a stamp there. So before the first click of a request, Opensky asks the same question again about the part around it, enlarged. The click goes where the AI points in that part. If it doesn’t point at anything there, the first place counts. This takes about as long as one more picture. It’s left out if the computer is slow (AI-13) and with **One window only**.
 
+When a gateway or the Responses API gets a close-up, the model can answer, choose one action at a point in the picture or wait for the full screen. Longer plans and button references are offered only on the full screen.
+
 **With several screens** on a Mac, Windows or X11, Opensky works where you do. Each request uses the screen with the window you’re in, or the one with your pointer if no window is open. It stays on that screen until the request ends, even if you click somewhere else meanwhile. If Opensky opens an app and that appears on another screen, it takes a new picture there before the next step. The bar and questions open on the same screen. If you drag the bar, it stays where you put it. A built-in command such as “scroll down” or “click” works at your pointer, whichever screen that’s on.
 
 A live conversation can share another screen when you switch windows between requests, even while you’re quiet. Moving the pointer alone doesn’t switch it.
