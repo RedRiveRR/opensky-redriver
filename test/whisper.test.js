@@ -453,6 +453,53 @@ test("a stalled server is stopped instead of hanging voice", async () => {
   );
 });
 
+for (const late of ["health", "body", "abort"]) {
+  test(
+    "speech startup keeps one deadline during warm-up: " + late,
+    async (t) => {
+      let deadline;
+      t.mock.method(AbortSignal, "timeout", () => {
+        deadline = new AbortController();
+        return deadline.signal;
+      });
+      const expire = () =>
+        deadline.abort(new DOMException("late", "TimeoutError"));
+      let calls = 0;
+      const { server, launched } = fixture({
+        request: async (url) => {
+          if (url.endsWith("/health"))
+            return {
+              ok: true,
+              json: async () => {
+                if (late === "health") expire();
+                return { status: "ok" };
+              },
+            };
+          calls++;
+          return {
+            ok: true,
+            arrayBuffer: async () => {
+              expire();
+              if (late === "abort")
+                throw new DOMException("aborted", "AbortError");
+              return new ArrayBuffer(0);
+            },
+          };
+        },
+      });
+      await assert.rejects(server.start(), { name: "TimeoutError" }, late);
+      assert.equal(calls, late === "health" ? 0 : 1);
+      assert.equal(launched.length, 1);
+      assert(launched[0].killed);
+      assert(!server.url);
+      server.request = healthy;
+      assert(await server.start());
+      assert.equal(launched.length, 2);
+      server.close();
+    },
+  );
+}
+
 test("closing Opensky stops the server, even while it starts", async () => {
   const running = fixture();
   await running.server.start();

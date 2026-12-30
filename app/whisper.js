@@ -178,6 +178,7 @@ class PackagedServer {
         signal.throwIfAborted(),
       );
     }
+    signal.throwIfAborted();
     await this.warm(url, options);
   }
   // It runs, but doesn't answer any more or only with errors, such as after a
@@ -243,13 +244,19 @@ class WhisperServer extends PackagedServer {
     );
     form.append("response_format", "json");
     const started = performance.now();
-    const res = await this.request(url + "/inference", {
-      ...options,
-      method: "POST",
-      body: form,
-    });
-    if (!res.ok) throw Error("Whisper returned " + res.status + ".");
-    await res.arrayBuffer();
+    try {
+      const res = await this.request(url + "/inference", {
+        ...options,
+        method: "POST",
+        body: form,
+      });
+      if (!res.ok) throw Error("Whisper returned " + res.status + ".");
+      await res.arrayBuffer();
+    } finally {
+      // Reading the body can report AbortError instead of the timeout.
+      // Don't retry for another minute or keep a late reply.
+      options.signal.throwIfAborted();
+    }
     this.inferenceMs = performance.now() - started;
     if (this.platform !== "win32") return;
     // Now it has everything in memory that it needs for your words.
