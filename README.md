@@ -1,3 +1,6 @@
+> [!NOTE]
+> This is the guide of the original Opensky. Its downloads don’t have the changes of this version. [What’s different here, and how to run it](.github/README.en.md) · [Türkçe](.github/README.md)
+
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/social.png" width="600" alt="Opensky — Your computer, by voice. Open source. Use your ChatGPT plan, your own key or local AI."></a>
 </p>
