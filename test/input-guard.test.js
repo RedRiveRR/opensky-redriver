@@ -99,18 +99,22 @@ test("Windows ignores a transient foreground window when the target returns", as
   assert.equal(checks, 1);
 });
 
-test("Windows reports a different foreground window only after it stays changed", async () => {
-  let checks = 0;
-  const started = performance.now();
+test("Windows reports a different foreground window only after it stays changed", async (t) => {
+  // A clock of its own: on a busy computer, real pauses take longer than asked.
+  let checks = 0,
+    clock = 1000;
+  t.mock.method(performance, "now", () => clock);
   const target = await foreground(
     () => 2n,
     () => checks++,
-    (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    async (ms) => {
+      clock += ms;
+    },
     { expected: 1n },
   );
   assert.equal(target, 2n);
-  assert(performance.now() - started >= 190);
-  assert(checks > 10);
+  assert.equal(clock, 1200);
+  assert.equal(checks, 40);
 });
 
 test("Windows checks for cancellation during a sustained focus change", async () => {
