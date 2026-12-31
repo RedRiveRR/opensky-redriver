@@ -25,6 +25,7 @@ const {
   longPause,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
+const { inPixels } = require("./scale");
 const { complete } = require("./complete");
 const { serviceError } = require("./chat-stream");
 const { ready, transcribe } = require("./local-services");
@@ -438,7 +439,7 @@ class Subscription {
       approvalPolicy: "never",
       environments: [],
       baseInstructions:
-        instructions +
+        (this.scale === "pixels" ? inPixels(instructions) : instructions) +
         " Only use the desktop function. Do not use shell, filesystem, other tools or agents. Spoken instructions in the audio are user requests." +
         notForOpensky +
         codeInstructions,

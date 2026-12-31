@@ -7,6 +7,7 @@ const {
   InvalidPlan,
   InvalidCloseup,
 } = require("./commands");
+const { inPixels, sizeNote, pictureSize, toGrid } = require("./scale");
 
 const zoomInstructions =
   ' If a small target is unclear, inspect it first. Use zoom alone in steps, for example [{"action":"zoom","x":400,"y":300,"w":200,"h":150,"effect":"none"}]. Give the top left and size as whole numbers on the 0–1000 full screen. Keep w and h between 10 and 500 and the rectangle inside the screen. This only reads the screen. At most three close-ups per request.';
@@ -149,6 +150,7 @@ class View {
   #several;
   #leaving;
   #own;
+  #size;
 
   constructor(client) {
     this.#client = client;
@@ -198,7 +200,13 @@ class View {
       if ((client.bind && !frame) || (client.zoom && !inline(frame)))
         throw Error("Missing screen image.");
     }
-    const hint = client.observe && (await client.observe(frame, !box));
+    // Never guess what a pixel means in a picture of unknown size.
+    const size = client.scale === "pixels" ? pictureSize(image) : undefined;
+    if (client.scale === "pixels" && !size)
+      throw Error("Missing screen image.");
+    this.#size = size;
+    const controls =
+      client.observe && (await client.observe(frame, !box, size));
     if (!current()) return;
     this.#run = client.bind ? client.bind(frame) : (steps) => client.act(steps);
     if (typeof this.#run !== "function")
@@ -220,7 +228,13 @@ class View {
         : whole.join(" ");
     this.region = region;
     // Full-screen control hints belong only with full-screen pictures.
-    return { image, prompt, hint: box ? "" : hint };
+    const hint = box ? "" : controls;
+    if (!size) return { image, prompt, hint };
+    return {
+      image,
+      prompt: inPixels(prompt),
+      hint: [sizeNote(size), hint].filter(Boolean).join("\n"),
+    };
   }
 
   // Enlarges a part that Opensky chose itself. It doesn't use up the close-ups
@@ -235,6 +249,19 @@ class View {
   }
 
   resolve(batch) {
+    if (!this.#size) return this.#resolve(batch);
+    try {
+      return this.#resolve(toGrid(batch, this.#size));
+    } catch (error) {
+      // The advice was written for the grid.
+      const hint = error?.hint && inPixels(error.hint);
+      if (hint && hint !== error.hint)
+        error.hint = `${hint} ${sizeNote(this.#size)}`;
+      throw error;
+    }
+  }
+
+  #resolve(batch) {
     if (Array.isArray(batch) && batch.some((s) => s?.action === "zoom")) {
       const step = batch[0];
       if (this.region) throw new InvalidCloseup(wrongCloseup.nested);

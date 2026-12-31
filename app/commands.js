@@ -6,6 +6,7 @@ const {
 } = require("./languages");
 const { shortcut } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
+const { inPixels } = require("./scale");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
@@ -464,13 +465,18 @@ function modelSteps(steps, client, binding) {
 }
 function modelTool(client, zoomInstructions = "") {
   const refs = supportsReferences(client);
-  if (!refs && !zoomInstructions) return tool;
+  const pixels = client?.scale === "pixels";
+  if (!refs && !zoomInstructions && !pixels) return tool;
   const { steps } = tool.parameters.properties;
   const { action } = steps.items.properties;
   const properties = {
     ...steps.items.properties,
     action: { ...action, enum: [...action.enum] },
   };
+  // The picture can be wider than 1000 pixels.
+  if (pixels)
+    for (const side of ["x", "y", "w", "h"])
+      properties[side] = { type: "number", minimum: 0 };
   if (zoomInstructions) properties.action.enum.push("zoom");
   if (refs) {
     properties.action.enum.push("click_control");
@@ -480,9 +486,10 @@ function modelTool(client, zoomInstructions = "") {
         "Only for click_control. Copy the exact ref from the latest full view. Use that step alone with effect and no coordinates.",
     };
   }
+  const description = tool.description + zoomInstructions;
   return {
     ...tool,
-    description: tool.description + zoomInstructions,
+    description: pixels ? inPixels(description) : description,
     parameters: {
       ...tool.parameters,
       properties: {

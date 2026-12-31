@@ -21,6 +21,7 @@ const {
   longPause,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
+const { inPixels } = require("./scale");
 
 // This check only adds a hint to the displayed answer. Some gateways leave
 // a closing tool tag and an extra brace after the JSON. Never dispatch it.
@@ -174,7 +175,13 @@ class ChatCompletions {
         this.history.at(-1)?.content !== interrupted &&
         conversation(text, this.history, this.preferences);
       const messages = dialogue || [
-        { role: "system", content: instructions + "\n" + this.preferences },
+        {
+          role: "system",
+          content:
+            (this.scale === "pixels" ? inPixels(instructions) : instructions) +
+            "\n" +
+            this.preferences,
+        },
         ...this.history,
       ];
       const prompt = audio
