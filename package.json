@@ -54,7 +54,7 @@
     "npmRebuild": false,
     "publish": {
       "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
+      "url": "https://github.com/RedRiveRR/opensky-redriver/releases/latest/download/",
       "publisherName": [
         "Monstar Lab Pte Ltd"
       ]
@@ -218,11 +218,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/saadkamal/opensky.git"
+    "url": "git+https://github.com/RedRiveRR/opensky-redriver.git"
   },
-  "homepage": "https://github.com/saadkamal/opensky",
+  "homepage": "https://github.com/RedRiveRR/opensky-redriver",
   "bugs": {
-    "url": "https://github.com/saadkamal/opensky/issues"
+    "url": "https://github.com/RedRiveRR/opensky-redriver/issues"
   },
   "engines": {
     "node": ">=22.13.0"

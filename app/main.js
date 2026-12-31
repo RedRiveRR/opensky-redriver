@@ -130,6 +130,7 @@ const { OnDevice } = require("./on-device");
 const { Setup } = require("./setup-window");
 const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
+const { versionName } = require("./edition");
 const { Updates } = require("./updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
@@ -1087,7 +1088,7 @@ function settings() {
   const loginStatus = login.status();
   const connection = provider();
   return {
-    version: app.getVersion(),
+    version: versionName(app.getVersion()),
     packaged: app.isPackaged,
     automaticUpdates: config.automaticUpdates !== false,
     updatesItself: updates.installs(),

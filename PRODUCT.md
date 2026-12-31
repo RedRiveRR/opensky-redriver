@@ -1188,6 +1188,7 @@ Opensky keeps itself up to date. Once a day it asks GitHub whether there’s a n
 | **UPD-5** | A copy that can’t replace itself, such as the Windows ZIP, offers a release link during both manual and daily checks. |
 | **UPD-6** | If the daily check fails, Opensky doesn’t bother you. It tries again later. |
 | **UPD-7** | Leaving an update notice for Settings or another request dismisses it. It never starts a download or restart, and the next manual or daily check can run. |
+| **UPD-8** | This is a changed version of Opensky, so Settings shows **RedRiver** next to the version number. It gets updates only from the releases of [its own repository](https://github.com/RedRiveRR/opensky-redriver). The original’s installer would replace the changes, so it’s never offered. |
 
 ### Screens
 
