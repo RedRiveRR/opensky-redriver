@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { setTimeout: wait } = require("node:timers/promises");
 const {
   pointerMode,
   movedDuringAction,
@@ -204,11 +205,17 @@ test("an input method is off for the text on Windows and always comes back", asy
     const check = () => {
       if (++checks === stopAt) throw Error("Cancelled");
     };
+    // Another window has to stay in front for a moment before it counts. Those
+    // looks aren't part of the typing.
+    const pause = (ms) => {
+      if (ms > 5) events.push(ms);
+      return wait(ms);
+    };
     const problem = await typeWindowsText(
       "はい",
       driver,
       check,
-      (ms) => events.push(ms),
+      pause,
       1n,
     ).catch((e) => e.message);
     return [events, problem];
