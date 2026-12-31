@@ -403,6 +403,7 @@ class Subscription {
         },
       );
     }
+    this.wanted = new Promise((resolve) => (this.want = resolve));
     this.ready = this.start();
     this.ready.catch((e) => this.fail(e.message));
   }
@@ -429,8 +430,12 @@ class Subscription {
     // Fast can shorten a direct clip, but still allow a pause for thought.
     if (this.tier && !this.localVoice) this.speech.pauseBlocks = 45;
     this.selected?.(model.id, models);
-    // The conversation keeps the words it starts with.
-    this.scale ??= await this.scaleOf?.(model.id);
+    // The conversation keeps the words it starts with. The bar connects while
+    // somebody types, but nothing is measured before they ask for something.
+    this.scale ??= await this.scaleOf?.(model.id, async () => {
+      await this.wanted;
+      if (this.closed) throw Error("Cancelled");
+    });
     if (this.closed) throw Error("Cancelled");
     const tool = desktopTool(this);
     const thread = {
@@ -482,6 +487,7 @@ class Subscription {
     );
   }
   async voiceReady() {
+    this.want();
     await this.ready;
     if (this.localVoice) return ready("whisper", this.request);
     if (!this.hasAudio)
@@ -495,6 +501,7 @@ class Subscription {
   }
   async ask(text, audio, pending) {
     if (this.closed) return;
+    this.want();
     const g = this.generation;
     const turnController =
       audio && this.localVoice
@@ -744,6 +751,7 @@ class Subscription {
   }
   close() {
     this.closed = true;
+    this.want();
     this.generation++;
     this.voiceTurn?.abort();
     this.voiceTurn = null;

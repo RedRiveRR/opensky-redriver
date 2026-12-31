@@ -147,15 +147,25 @@ class Scales {
     return this.#all()[`${name} ${model}`]?.weak === true;
   }
 
-  async find(name, model, run) {
+  // The scale to use, or undefined if it has to be measured first.
+  known(name, model) {
     const id = `${name} ${model}`;
     const saved = this.#all()[id];
     // A service can change a model without a new name.
     const age = saved && this.now() - saved.at;
     if (saved && age < (saved.weak ? 1 : 30) * day) return saved.scale;
-    const fallback = saved?.scale ?? likely(model)[0];
     // Don't let every request wait for a service that doesn't answer.
-    if (this.#failed.get(id) > this.now()) return fallback;
+    if (this.#failed.get(id) > this.now()) return this.#best(id, model);
+  }
+
+  #best(id, model) {
+    return this.#all()[id]?.scale ?? likely(model)[0];
+  }
+
+  async find(name, model, run) {
+    const known = this.known(name, model);
+    if (known) return known;
+    const id = `${name} ${model}`;
     if (!this.#running.has(id))
       this.#running.set(
         id,
@@ -165,7 +175,7 @@ class Scales {
             this.#running.delete(id);
             if (result) this.#keep(id, result);
             else this.#failed.set(id, this.now() + 600000);
-            return result?.scale ?? fallback;
+            return result?.scale ?? this.#best(id, model);
           }),
       );
     return this.#running.get(id);
@@ -175,7 +185,11 @@ class Scales {
     this.#failed.delete(id);
     const all = { ...this.#all(), [id]: { scale, weak, at: this.now() } };
     const newest = Object.entries(all).sort(([, a], [, b]) => b.at - a.at);
-    this.write(Object.fromEntries(newest.slice(0, most)));
+    try {
+      this.write(Object.fromEntries(newest.slice(0, most)));
+    } catch {
+      // A full disk only means that it's measured again next time.
+    }
   }
 }
 

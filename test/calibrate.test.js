@@ -284,6 +284,29 @@ test("nothing is kept when measuring failed, and it doesn't fail each time", asy
   assert.equal(await find(undefined), "grid");
 });
 
+test("a full disk doesn't stop the request", async () => {
+  const scales = new Scales({
+    read: () => {},
+    write: () => {
+      throw Error("ENOSPC");
+    },
+  });
+  const run = async () => ({ scale: "pixels", weak: false });
+  assert.equal(await scales.find("google", "gemini", run), "pixels");
+});
+
+test("what is known already needs no measuring", async () => {
+  const { state, scales, find } = book();
+  assert.equal(scales.known("openai", "gpt-next"), undefined);
+  await find({ scale: "grid", weak: false });
+  assert.equal(scales.known("openai", "gpt-next"), "grid");
+  state.at += 31 * day;
+  assert.equal(scales.known("openai", "gpt-next"), undefined);
+  // The service didn't answer just now, so this is the best there is.
+  await find(undefined);
+  assert.equal(scales.known("openai", "gpt-next"), "grid");
+});
+
 test("two requests at once measure once", async () => {
   const { scales } = book();
   let runs = 0,
@@ -459,6 +482,55 @@ test("ChatGPT learns the scale of the model before its conversation starts", asy
     assert.equal(maximum, scale === "grid" ? 1000 : undefined);
     bot.close();
   }
+});
+
+test("preparing ChatGPT while somebody types sends nothing until they ask", async () => {
+  const events = [];
+  const scaleOf = async (_, begin) => {
+    await begin();
+    events.push("measured");
+    return "pixels";
+  };
+  const settle = async () => {
+    for (let i = 0; i < 10; i++) await tick();
+  };
+  const bot = chatgpt({ scaleOf, frame: async () => picture });
+  await settle();
+  assert.deepEqual(events, []);
+  bot.close();
+  await assert.rejects(bot.ready, /Cancelled/);
+  assert.deepEqual(events, []);
+  for (const start of [(b) => b.ask("Hello"), (b) => b.voiceReady()]) {
+    const asked = chatgpt({ scaleOf, localVoice: false });
+    await settle();
+    assert.deepEqual(events.splice(0), []);
+    start(asked).catch(() => {});
+    await settle();
+    assert.deepEqual(events.splice(0), ["measured"]);
+    asked.close();
+  }
+});
+
+test("the bar says so while a service is measured", async () => {
+  const said = [];
+  const client = new CustomGateway(
+    "",
+    {
+      ...options("vision"),
+      preferences: "",
+      arm() {},
+      cancel() {},
+      status: (text) => said.push(text),
+      scaleOf: async (_, begin) => {
+        await begin();
+        client.interrupt();
+      },
+    },
+    assert.fail,
+  );
+  await client.ask("Open the menu");
+  assert.deepEqual(said, ["Learning how this AI points…"]);
+  client.close();
 });
 
 test("ChatGPT starts no conversation after it was closed while measuring", async () => {

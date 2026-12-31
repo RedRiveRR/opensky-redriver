@@ -2618,6 +2618,7 @@ test("a ChatGPT model without audio offers Voice settings instead of silently re
     const desk = desktop(t);
     const session = await desk.api.chatVoice({
       voiceReady: Subscription.prototype.voiceReady,
+      want() {},
       ready: Promise.resolve(),
       hasAudio,
     });

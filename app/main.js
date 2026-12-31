@@ -64,6 +64,7 @@ const {
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
 const { saveFile } = require("./save-file");
+const { measure, Scales } = require("./calibrate");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -2708,6 +2709,7 @@ function doing({ action, text }) {
 // is still being written.
 const steps = {
   "Transcribing locally…": "Working",
+  "Learning how this AI points…": "Learning how this AI points",
   "Looking…": "Looking at your screen",
   "Thinking…": "Thinking",
   "Thinking locally…": "Thinking",
@@ -3506,6 +3508,22 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
 }
 // The model ChatGPT picked when nobody chose one.
 let chosen = "";
+// Which scale each model points in. The same name can be another model on
+// another server.
+const scales = new Scales({
+  read: () => config.scales,
+  write: (next) => write({ ...config, scales: next }),
+});
+const scaleOf = (Client, key, service) => async (model, begin) => {
+  const { provider, baseUrl } = service;
+  const name = [provider, baseUrl].filter(Boolean).join(" ");
+  const known = scales.known(name, model);
+  if (known) return known;
+  await begin();
+  return scales.find(name, model, () =>
+    measure(Client, key, { ...service, model }),
+  );
+};
 function configured() {
   return Boolean(config.provider || availableKey(config, providerEnv));
 }
@@ -3600,13 +3618,18 @@ function connect() {
         beforeNextStep = showStop();
     }, 600);
   }
+  const service = {
+    provider: mode,
+    ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+    audioEnabled: !!config.routerAudio,
+  };
   const client = new Client(key, {
     ...takeConversation(),
     prepare,
     tr: trace,
-    provider: mode,
+    ...service,
     model: modelSettings(config, providerEnv)[mode],
-    ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+    scaleOf: scaleOf(Client, key, service),
     ...(mode === "here"
       ? {
           server: () => onDevice.start(),
@@ -3622,7 +3645,6 @@ function connect() {
       heardBy(models);
       refreshSettings();
     },
-    audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
     preferences: [

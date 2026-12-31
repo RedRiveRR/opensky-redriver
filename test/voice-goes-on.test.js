@@ -7,7 +7,7 @@ const { EventEmitter } = require("node:events");
 
 // The real main process with a pretend bar, microphone and AI. It covers people
 // who speak and have no hand free for a button.
-async function talk({ direct = false } = {}) {
+async function talk({ direct = false, more = {} } = {}) {
   const handlers = {};
   const clients = [];
   const shown = [];
@@ -67,6 +67,7 @@ async function talk({ direct = false } = {}) {
     "./controls/platform": {
       platformAccess: () => ({ close() {}, run: async () => null }),
     },
+    ...more,
   };
   const filename = require.resolve("../app/main");
   const load = createRequire(filename);
@@ -78,7 +79,7 @@ async function talk({ direct = false } = {}) {
       followScreen = async () => {};
       rememberRequest("");
       request = undefined;
-      return { stop, end, listening: () => voice };`,
+      return { stop, end, listening: () => voice, saved: () => config };`,
     ["require", "process", "pretend", "localVoice"],
     { filename },
   )(
@@ -299,4 +300,39 @@ test("Opensky's settings open by voice, and the names there never reach an AI", 
   naming(true);
   say("Stop");
   assert.equal(listening(), false);
+});
+
+test("a model is measured with its own service once, and the answer is saved", async () => {
+  const measured = [];
+  const files = [];
+  const { client, saved } = await talk({
+    more: {
+      "./save-file": { saveFile: (_, text) => files.push(JSON.parse(text)) },
+      "./calibrate": {
+        ...require("../app/calibrate"),
+        measure: async (Client, key, options) => {
+          measured.push({ Client, key, options });
+          return { scale: "pixels", weak: false };
+        },
+      },
+    },
+  });
+  let asked = 0;
+  const begin = async () => void asked++;
+  assert.equal(await client().scaleOf("gpt-next", begin), "pixels");
+  assert.equal(await client().scaleOf("gpt-next", begin), "pixels");
+  assert.equal(asked, 1);
+  const [{ Client, options }, ...others] = measured;
+  assert.deepEqual(others, []);
+  assert.equal(client().constructor, Client);
+  assert.equal(options.model, "gpt-next");
+  assert.equal(options.provider, "chatgpt");
+  // Nothing that can see or touch the desktop goes along.
+  for (const name of ["frame", "act", "observe", "preferences"])
+    assert.ok(!(name in options), name);
+  const [entry] = Object.entries(saved().scales);
+  assert.equal(entry[0], "chatgpt gpt-next");
+  assert.equal(entry[1].scale, "pixels");
+  assert.equal(saved().provider, "chatgpt");
+  assert.deepEqual(files, [saved()]);
 });

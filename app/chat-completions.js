@@ -175,7 +175,9 @@ class ChatCompletions {
         this.history.at(-1)?.content !== interrupted &&
         conversation(text, this.history, this.preferences);
       if (!dialogue && this.scaleOf && !this.scale) {
-        const scale = await this.scaleOf(this.model);
+        const scale = await this.scaleOf(this.model, () =>
+          this.status("Learning how this AI points…"),
+        );
         if (turn.signal.aborted) return;
         this.scale = scale;
       }
