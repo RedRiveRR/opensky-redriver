@@ -1,6 +1,7 @@
 const {
   afterName,
   almostName,
+  maybeStop,
   spokenStop,
   whisperLanguage,
 } = require("./languages");
@@ -799,6 +800,17 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       (builtIn(again.text, language) || again.sure > heard.sure)
     )
       text = again.text;
+  }
+  // “Fill that in stop” or “Go to the bus stop”? The punctuated list brings back
+  // the comma of somebody who takes a request back. Only that can change.
+  const final = !clip?.preview && !clip?.hint && !clip?.useFirstReading;
+  if (server?.smallModel && spoken === "en" && final && maybeStop(text)) {
+    const before = performance.now();
+    const other = await read("en", { like: heard }).catch(() => {
+      signal.throwIfAborted();
+    });
+    if (other && spokenStop(other.text)) text = other.text;
+    checked += performance.now() - before;
   }
   // A sound without a voice may still be a whisper, so it has to be heard twice.
   // The number of a question is proof enough.
