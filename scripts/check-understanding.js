@@ -1,9 +1,9 @@
 // Opt-in. Does Opensky do what somebody asked for? It gives the AI connected
-// through Codex or Claude Code a task in a small stand-in app and checks what
-// happened there. The app lives in a hidden window. Nothing reads or controls
-// the real desktop, and only pictures of the stand-in and the requests in this
-// folder are sent.
-// npm run test:understanding -- [claude] [task …]
+// through Codex, Claude Code or Evren a task in a small stand-in app and checks
+// what happened there. The app lives in a hidden window. Nothing reads or
+// controls the real desktop, and only pictures of the stand-in and the requests
+// in this folder are sent.
+// npm run test:understanding -- [claude | evren] [task …]
 const { app, BrowserWindow, nativeImage } = require("electron");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
@@ -11,6 +11,7 @@ const { join } = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { Subscription } = require("../app/codex");
 const { ClaudeCode } = require("../app/claude");
+const { Evren } = require("../app/evren");
 const { defaults } = require("../app/providers");
 const LocalVision = require("../app/local-vision");
 const { OnDevice, model } = require("../app/on-device");
@@ -32,11 +33,18 @@ const [programs, folder] = [
 ];
 const device = programs && new OnDevice({ programs, folder });
 const deadline = 90000;
-const [provider, Client] = process.argv.includes("claude")
-  ? ["claude", ClaudeCode]
-  : ["chatgpt", Subscription];
+const services = {
+  chatgpt: [Subscription],
+  claude: [ClaudeCode],
+  evren: [Evren, "EVREN_API_KEY"],
+};
+const provider =
+  process.argv.slice(2).find((name) => Object.hasOwn(services, name)) ??
+  "chatgpt";
+const [Client, variable] = services[provider];
+const key = variable ? process.env[variable] : null;
 // One measurement for all tasks. The private AI always counts 0 to 1000.
-const scale = modelScale(Client, null, { provider });
+const scale = modelScale(Client, key, { provider });
 const codes = {
   enter: ["Enter", 13, "\r"],
   tab: ["Tab", 9],
@@ -138,7 +146,7 @@ async function attempt(win, task) {
   let epoch = 0;
   let turn;
   const started = performance.now();
-  const client = new (device ? LocalVision : Client)(null, {
+  const client = new (device ? LocalVision : Client)(device ? null : key, {
     provider: device ? "here" : provider,
     model: device ? model.id : process.env.OPENSKY_MODEL || defaults[provider],
     ...(device ? {} : scale.options),
@@ -234,11 +242,12 @@ const middle = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
 async function main() {
   const wanted = process.argv
     .slice(2)
-    .filter((name) => /^[a-z-]+$/.test(name) && name !== "claude");
+    .filter((name) => /^[a-z-]+$/.test(name) && !Object.hasOwn(services, name));
   const chosen = tasks.filter(
     ({ id }) => !wanted.length || wanted.includes(id),
   );
   if (!chosen.length) throw Error("Choose from " + tasks.map((t) => t.id));
+  if (variable && !key) throw Error("Set " + variable);
   if (device) {
     if (!folder) throw Error("Choose a folder for the model: OPENSKY_MODELS");
     await device.download();

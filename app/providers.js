@@ -32,6 +32,7 @@ const names = {
   custom: "OpenAI-compatible API",
   openrouter: "OpenRouter",
   trustedrouter: "TrustedRouter",
+  evren: "Evren",
   routerlive: "OpenRouter",
   gemini: "Google",
 };
@@ -45,6 +46,7 @@ const slots = {
   custom: "customSecret",
   openrouter: "routerSecret",
   trustedrouter: "trustedRouterSecret",
+  evren: "evrenSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
 };
@@ -57,6 +59,7 @@ const variables = {
   custom: "OPENSKY_CUSTOM_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
   trustedrouter: "TRUSTEDROUTER_API_KEY",
+  evren: "EVREN_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
 };
@@ -91,6 +94,7 @@ const defaults = {
   custom: "",
   openrouter: "openai/gpt-6.1-terra",
   trustedrouter: "anthropic/claude-haiku-5.5",
+  evren: "qwen3.8-flash-next",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
   here: "qwen3-vl-2b",
@@ -110,6 +114,7 @@ function availableKey(config, env = process.env) {
     "vercel",
     "deepseek",
     "trustedrouter",
+    "evren",
   ].find((id) => env[variables[id]] || config[slots[id]]);
 }
 function modelSettings(config, env = process.env) {
@@ -246,6 +251,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
         key.startsWith("sk-tr-v1-")
       )
         throw Error("Choose TrustedRouter for this key.");
+      if (id !== "evren" && id !== "custom" && key.startsWith("evren_"))
+        throw Error("Choose Evren for this key.");
+      if (id === "evren" && !key.startsWith("evren_"))
+        throw Error("Use an Evren key beginning with evren_.");
       if (id !== "vercel" && id !== "custom" && /^vck[_-]/.test(key))
         throw Error("Choose Vercel AI Gateway for this key.");
       if (id === "vercel" && /^(sk-|AIza|AQ\.|vcp_)/.test(key))

@@ -20,6 +20,7 @@ const checks = {
   openrouter: () => ["https://openrouter.ai/api/v1/key"],
   vercel: () => ["https://ai-gateway.vercel.sh/v1/credits"],
   deepseek: () => ["https://api.deepseek.com/models"],
+  evren: () => ["https://evren-llmapi.ssyz.org.tr/v1/models"],
 };
 checks.api = checks.openai;
 checks.google = checks.gemini;

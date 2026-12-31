@@ -2,13 +2,14 @@
 // keypad in each corner of two common screens and is asked to click one key.
 // The keypad lives in a hidden window. Nothing reads the real desktop, nothing is
 // clicked, and only pictures of the keypad and these requests are sent.
-// npm run test:aim -- [chatgpt | claude | openai | google | openrouter | vercel | custom]
+// npm run test:aim -- [chatgpt | claude | openai | google | openrouter | vercel | evren | custom]
 const { app, BrowserWindow, nativeImage } = require("electron");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { Subscription } = require("../app/codex");
 const { ClaudeCode } = require("../app/claude");
+const { Evren } = require("../app/evren");
 const { OpenAI, Google } = require("../app/openai");
 const { OpenRouterText } = require("../app/openrouter");
 const { Vercel, CustomGateway } = require("../app/vercel");
@@ -24,6 +25,7 @@ const services = {
   google: [Google, "GEMINI_API_KEY"],
   openrouter: [OpenRouterText, "OPENROUTER_API_KEY"],
   vercel: [Vercel, "AI_GATEWAY_API_KEY"],
+  evren: [Evren, "EVREN_API_KEY"],
   custom: [CustomGateway, "OPENSKY_CUSTOM_API_KEY"],
 };
 const profile = mkdtempSync(join(tmpdir(), "opensky-aim-"));

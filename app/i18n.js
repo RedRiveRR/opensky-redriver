@@ -868,6 +868,14 @@ const korean = {
     "시스템 키 저장소의 잠금을 해제하거나 OPENSKY_CUSTOM_BASE_URL과 OPENSKY_CUSTOM_API_KEY 환경 변수를 모두 설정하세요.",
   "Choose TrustedRouter for this key.":
     "이 키를 사용하려면 TrustedRouter를 선택하세요.",
+  "Can miss small buttons.": "작은 버튼은 놓칠 수 있습니다.",
+  "Choose Evren for this key.": "이 키를 사용하려면 Evren을 선택하세요.",
+  "Use an Evren key beginning with evren_.":
+    "evren_으로 시작하는 Evren API 키를 사용하세요.",
+  "Evren keeps a record of requests and asks you not to send personal or confidential information.":
+    "Evren은 요청을 기록하며, 개인 정보나 기밀 정보를 보내지 않도록 요청합니다.",
+  "Encrypted on {computer}. Only ever sent to Evren. It keeps a record of requests and asks you not to send personal or confidential information.":
+    "{computer}에 암호화되어 저장됩니다. Evren으로만 전송됩니다. Evren은 요청을 기록하며, 개인 정보나 기밀 정보를 보내지 않도록 요청합니다.",
 
   "Try scroll, screenshot, open or label.":
     "scroll, screenshot, open 또는 label을 사용하세요.",
@@ -1137,6 +1145,7 @@ const korean = {
     "Vercel AI Gateway의 모델 목록을 가져올 수 없습니다.",
   "DeepSeek model list unavailable.":
     "DeepSeek의 모델 목록을 가져올 수 없습니다.",
+  "Evren model list unavailable.": "Evren의 모델 목록을 가져올 수 없습니다.",
   "Response interrupted.": "응답이 중단되었습니다.",
   "Missing local transcript.": "음성 인식 결과를 받지 못했습니다.",
   "Codex request failed.":
@@ -1916,6 +1925,14 @@ const simplifiedChinese = {
   "Your computer’s memory is full. Close some apps or browser tabs, then try again.":
     "电脑内存已满。请关闭一些应用或浏览器标签页，然后重试。",
   "Choose TrustedRouter for this key.": "要使用此密钥，请选择 TrustedRouter。",
+  "Can miss small buttons.": "可能会点不准较小的按钮。",
+  "Choose Evren for this key.": "要使用此密钥，请选择 Evren。",
+  "Use an Evren key beginning with evren_.":
+    "请使用以 evren_ 开头的 Evren API 密钥。",
+  "Evren keeps a record of requests and asks you not to send personal or confidential information.":
+    "Evren 会记录请求，并要求你不要发送个人信息或机密信息。",
+  "Encrypted on {computer}. Only ever sent to Evren. It keeps a record of requests and asks you not to send personal or confidential information.":
+    "在{computer}上加密保存。只会发送给 Evren。Evren 会记录请求，并要求你不要发送个人信息或机密信息。",
 
   "Try scroll, screenshot, open or label.":
     "请使用 scroll、screenshot、open 或 label。",
@@ -2228,6 +2245,7 @@ const simplifiedChinese = {
   "Vercel AI Gateway model list unavailable.":
     "无法获取 Vercel AI Gateway 的模型列表。",
   "DeepSeek model list unavailable.": "无法获取 DeepSeek 的模型列表。",
+  "Evren model list unavailable.": "无法获取 Evren 的模型列表。",
   "Response interrupted.": "回复已中断。",
   "Missing local transcript.": "没有收到语音识别结果。",
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":
@@ -3009,6 +3027,14 @@ const traditionalChinese = {
   "Your computer’s memory is full. Close some apps or browser tabs, then try again.":
     "電腦記憶體已滿。請關閉一些應用程式或瀏覽器分頁，然後再試一次。",
   "Choose TrustedRouter for this key.": "要使用此金鑰，請選擇 TrustedRouter。",
+  "Can miss small buttons.": "可能會點不準較小的按鈕。",
+  "Choose Evren for this key.": "要使用此金鑰，請選擇 Evren。",
+  "Use an Evren key beginning with evren_.":
+    "請使用以 evren_ 開頭的 Evren API 金鑰。",
+  "Evren keeps a record of requests and asks you not to send personal or confidential information.":
+    "Evren 會記錄請求，並要求你不要傳送個人資訊或機密資訊。",
+  "Encrypted on {computer}. Only ever sent to Evren. It keeps a record of requests and asks you not to send personal or confidential information.":
+    "在{computer}上加密儲存。只會傳送給 Evren。Evren 會記錄請求，並要求你不要傳送個人資訊或機密資訊。",
 
   "Try scroll, screenshot, open or label.":
     "請使用 scroll、screenshot、open 或 label。",
@@ -3321,6 +3347,7 @@ const traditionalChinese = {
   "Vercel AI Gateway model list unavailable.":
     "無法取得 Vercel AI Gateway 的模型清單。",
   "DeepSeek model list unavailable.": "無法取得 DeepSeek 的模型清單。",
+  "Evren model list unavailable.": "無法取得 Evren 的模型清單。",
   "Response interrupted.": "回覆已中斷。",
   "Missing local transcript.": "沒有收到語音辨識結果。",
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":

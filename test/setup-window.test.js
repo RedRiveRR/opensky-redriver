@@ -805,6 +805,22 @@ function keyPage() {
   return { page, submit, prefs, checks, cancelled };
 }
 
+test("a key says where it goes, and what Evren asks before pictures are sent", () => {
+  const { page } = keyPage();
+  let note;
+  page.safe = (text) => (note = text);
+  const paste = (key) => {
+    page.field.value = key;
+    page.field.oninput();
+    return note;
+  };
+  assert.match(paste("sk-proj-synthetic"), /never to Opensky/);
+  assert.match(
+    paste("evren_llm_synthetic"),
+    /Only ever sent to Evren\. It keeps a record of requests and asks you not to send personal or confidential information\./,
+  );
+});
+
 test("an older key check cannot clear the new key or advance setup", async () => {
   const { page, submit, checks, prefs } = keyPage();
   const first = submit("sk-proj-synthetic-first");

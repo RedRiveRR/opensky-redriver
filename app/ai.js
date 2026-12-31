@@ -138,9 +138,34 @@ const services = [
       },
     ],
   },
+  {
+    name: "Evren",
+    key: /^evren_/,
+    keyPage: "evren",
+    models: [
+      {
+        connection: "evren",
+        id: "qwen3.8-flash-next",
+        name: "Qwen 3.8 Flash Next",
+        detail: "Can miss small buttons.",
+      },
+      {
+        connection: "evren",
+        id: "deepseek-v4.1-flash",
+        name: "DeepSeek V4.1 Flash",
+        detail: "Can miss small buttons.",
+      },
+    ],
+  },
 ];
 // Services whose whole catalogue can be browsed one level down.
-const browsable = ["openrouter", "vercel", "deepseek", "trustedrouter"];
+const browsable = [
+  "openrouter",
+  "vercel",
+  "deepseek",
+  "trustedrouter",
+  "evren",
+];
 const chatModels = [
   {
     id: "gpt-6.1-terra",

@@ -4308,7 +4308,7 @@
                     ),
                   )
                 : ""
-            }${S.liveOk ? line("Live conversation", S.live ? `Your voice and screen go to ${S.ai} while you talk` : "Follows along as you talk. Costs more.", sw(S.live, "live", "Live conversation")) : ""}`,
+            }${S.liveOk ? line("Live conversation", S.live ? `Your voice and screen go to ${S.ai} while you talk` : "Follows along as you talk. Costs more.", sw(S.live, "live", "Live conversation")) : ""}${S.ai === "Evren" ? '<p class="tip">Evren keeps a record of requests and asks you not to send personal or confidential information.</p>' : ""}`,
           );
         },
         switch() {
@@ -4634,6 +4634,14 @@
           [["Claude Haiku 5.5", "Sees your screen, and answers quickly."]],
         ],
         [
+          /^evren_/,
+          "Evren",
+          [
+            ["Qwen 3.8 Flash Next", "Can miss small buttons."],
+            ["DeepSeek V4.1 Flash", "Can miss small buttons."],
+          ],
+        ],
+        [
           /^$/,
           "DeepSeek",
           [["DeepSeek Flash", "Sees your screen, and answers quickly."]],
@@ -4664,7 +4672,7 @@
           m = PROV.find((x) => (name ? x[1] === name : v && x[0].test(v)));
         $("#safe").innerHTML =
           I.pad +
-          `<span>Encrypted on ${here()}. Only ever sent to ${m ? m[1] : "the service it belongs to"}, never to us.</span>`;
+          `<span>Encrypted on ${here()}. ${m?.[1] === "Evren" ? "Only ever sent to Evren. It keeps a record of requests and asks you not to send personal or confidential information." : `Only ever sent to ${m ? m[1] : "the service it belongs to"}, never to us.`}</span>`;
         $("#tag").innerHTML = m ? `<i class="st ok"></i>${m[1]}` : "";
         $("#nx").disabled = true;
         if (m) {
@@ -4674,7 +4682,7 @@
         $("#kb").innerHTML =
           v.startsWith("sk-") && v.length > 8
             ? `<div class="from">A few services use keys like this. Which one is yours from?<div class="chips">${["OpenAI", "DeepSeek"].map((n) => `<button data-from="${n}">${n}</button>`).join("")}</div></div>`
-            : `<div class="from">${v.length > 8 ? "Opensky doesn’t recognize this key. It works with keys from" : "Works with keys from"}<div class="chips">${["OpenAI", "Google", "OpenRouter", "Vercel", "DeepSeek", "TrustedRouter"].map((n) => `<span>${n}</span>`).join("")}</div></div>`;
+            : `<div class="from">${v.length > 8 ? "Opensky doesn’t recognize this key. It works with keys from" : "Works with keys from"}<div class="chips">${["OpenAI", "Google", "OpenRouter", "Vercel", "DeepSeek", "TrustedRouter", "Evren"].map((n) => `<span>${n}</span>`).join("")}</div></div>`;
       }
       function addr() {
         const u = $("#u").value.trim(),
@@ -5596,6 +5604,17 @@
               },
             ],
             [
+              "key-evren",
+              "API key: Evren",
+              "Says that it keeps a record, before anything is sent.",
+              () => {
+                at("ai");
+                A.key();
+                $("#k").value = "evren_llm_sample-key";
+                detect($("#k").value);
+              },
+            ],
+            [
               "key-which",
               "API key: which service?",
               "Asks only when the key could be from two places.",
@@ -5958,6 +5977,16 @@
               () => {
                 S.set.weak = 1;
                 S.set.model = 1;
+                sett("ai");
+              },
+            ],
+            [
+              "settings-ai-evren",
+              "Your AI with an Evren key",
+              "A reminder of what not to send stays under the models.",
+              () => {
+                S.ai = "Evren";
+                S.model = "Qwen 3.8 Flash Next";
                 sett("ai");
               },
             ],

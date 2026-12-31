@@ -74,6 +74,7 @@ const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
 const { DeepSeek, deepseekModels } = require("./deepseek");
+const { Evren, evrenModels } = require("./evren");
 const {
   ready,
   whisperReady,
@@ -1455,6 +1456,8 @@ handle("models", async () => {
     vercel: gatewayModels,
     deepseek: async () =>
       deepseekModels(readKey("deepseek", config, safeStorage, providerEnv)),
+    evren: async () =>
+      evrenModels(readKey("evren", config, safeStorage, providerEnv)),
     chatgpt: () => account(false),
     ollama: async () =>
       (await discover("ollama", fetch, false)).models.map((id) => ({ id })),
@@ -3591,6 +3594,7 @@ function connect() {
     trustedrouter: TrustedRouter,
     vercel: Vercel,
     deepseek: DeepSeek,
+    evren: Evren,
     custom: CustomGateway,
   }[mode];
   let settled;
@@ -3938,6 +3942,7 @@ const links = {
     "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
   deepseek: "https://platform.deepseek.com/api_keys",
   trustedrouter: "https://trustedrouter.com/console/api-keys",
+  evren: "https://evren.ssyz.org.tr",
   voiceGuide:
     "https://github.com/saadkamal/opensky/blob/main/docs/local.md#add-voice-with-whisper",
 };

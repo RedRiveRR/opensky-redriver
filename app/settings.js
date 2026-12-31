@@ -312,6 +312,12 @@ const pages = {
         browsable.includes(prefs.provider) ||
         ["custom", "ollama"].includes(prefs.provider)) &&
         section("models", tr("More models"), ""),
+      prefs.provider === "evren" &&
+        tip(
+          tr(
+            "Evren keeps a record of requests and asks you not to send personal or confidential information.",
+          ),
+        ),
       chat &&
         row(
           tr("Speed"),
@@ -397,26 +403,25 @@ const pages = {
   },
   switch() {
     const setup = (step) => () => sky.invoke("openSetup", step).catch(fail);
-    const variable = prefs.credentials.openrouter?.env;
-    const router =
-      variable &&
-      !["openrouter", "routerlive"].includes(prefs.provider) &&
-      opens(
-        "OpenRouter",
+    // A key that’s set on the computer needs no pasting.
+    const ready = (id) => {
+      const variable = prefs.credentials[id]?.env;
+      if (!variable || serviceName(id) === serviceName(prefs.provider)) return;
+      const entry = opens(
+        serviceName(id),
         tr("Key from {variable}", { variable }),
         quietly(async () => {
-          router.disabled = true;
+          entry.disabled = true;
           try {
-            if (
-              (await connect("openrouter", prefs.models.openrouter)) &&
-              page === "switch"
-            )
+            if ((await connect(id, prefs.models[id])) && page === "switch")
               go("ai");
           } finally {
-            router.disabled = false;
+            entry.disabled = false;
           }
         }),
       );
+      return entry;
+    };
     return [
       opens("ChatGPT", tr("Uses the plan you already have"), setup("chatgpt")),
       opens(
@@ -429,7 +434,8 @@ const pages = {
         tr("Private and free. One 1.9 GB download."),
         setup("local"),
       ),
-      router,
+      ready("openrouter"),
+      ready("evren"),
       opens(
         tr("API key"),
         tr("OpenAI, Google, OpenRouter, Vercel and more"),

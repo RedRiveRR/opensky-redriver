@@ -250,6 +250,7 @@ On your own server, choosing a model from the list clears any name you typed, ev
 | Vercel AI Gateway | GPT-6.1 Terra | – |
 | DeepSeek | DeepSeek Flash | – |
 | TrustedRouter | Claude Haiku 5.5 | – |
+| Evren | Qwen 3.8 Flash Next | – |
 
 In **More models**, you can search by the name you see, such as “Claude Haiku 5.5”, or by the model ID, such as `anthropic/claude-haiku-5.5`.
 
@@ -267,7 +268,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 
 | Rule | What must stay true |
 | --- | --- |
-| **AI-1** | The AI you have stays connected until the new one works. Back on any way in shows the others, also after a sign-in that didn’t work. From **Switch AI**, it never leads into the first steps of setup. If you set `OPENROUTER_API_KEY`, **Switch AI** lets you return to OpenRouter without pasting the key. It checks the key only when you choose that row. A key you enter yourself is used even if a variable such as `DEEPSEEK_API_KEY` is set on your computer. A key you saved before that still gives way to the variable. |
+| **AI-1** | The AI you have stays connected until the new one works. Back on any way in shows the others, also after a sign-in that didn’t work. From **Switch AI**, it never leads into the first steps of setup. If you set `OPENROUTER_API_KEY` or `EVREN_API_KEY`, **Switch AI** lets you use OpenRouter or Evren without pasting the key. It checks the key only when you choose that row. A key you enter yourself is used even if a variable such as `DEEPSEEK_API_KEY` is set on your computer. A key you saved before that still gives way to the variable. |
 | **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. Only the latest choice can replace the current connection, after a successful response (HTTP 2xx). A late check can’t undo a newer choice or changes you made in Settings. |
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
 | **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |
@@ -319,10 +320,11 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 </tr>
 <tr>
 <td align="center" width="33%"><img src="design/screens/claude-off.jpg" width="280" alt="Claude Code: not signed in"><br>Claude Code: not signed in<br><code>claude-off</code></td>
+<td align="center" width="33%"><img src="design/screens/key-evren.jpg" width="280" alt="API key: Evren"><br>API key: Evren<br><code>key-evren</code></td>
 </tr>
 </table>
 
-**Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts, and [proxy.js](app/proxy.js) follows its proxy setting. [conversation.js](app/conversation.js) spots follow-up questions. [calibrate.js](app/calibrate.js) sees how a model counts, and [scale.js](app/scale.js) turns its pixels into places on the screen. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [proxy](test/proxy.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js), [where a model points](test/calibrate.test.js), [pixels](test/scale.test.js).
+**Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts, and [proxy.js](app/proxy.js) follows its proxy setting. [conversation.js](app/conversation.js) spots follow-up questions. [calibrate.js](app/calibrate.js) sees how a model counts, and [scale.js](app/scale.js) turns its pixels into places on the screen. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [proxy](test/proxy.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [Claude Code](test/claude.test.js), [Evren](test/evren.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js), [where a model points](test/calibrate.test.js), [pixels](test/scale.test.js).
 
 More: [what each one costs](docs/costs.md) · [running it all locally](docs/local.md) · [how fast they are](docs/latency.md)
 
@@ -1062,6 +1064,7 @@ If you close Settings while Opensky checks a choice in **More models**, the comm
 <tr>
 <td align="center" width="33%"><img src="design/screens/win-settings.jpg" width="280" alt="Settings"><br>Settings<br><code>win-settings</code></td>
 <td align="center" width="33%"><img src="design/screens/settings-ai-aim.jpg" width="280" alt="Your AI with a model that points badly"><br>Your AI with a model that points badly<br><code>settings-ai-aim</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-ai-evren.jpg" width="280" alt="Your AI with an Evren key"><br>Your AI with an Evren key<br><code>settings-ai-evren</code></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="design/screens/settings-window.jpg" width="280" alt="One window only"><br>One window only<br><code>settings-window</code></td>
@@ -1349,7 +1352,7 @@ flowchart LR
 | Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [certificates.js](app/certificates.js), [proxy.js](app/proxy.js), [gateway-url.js](app/gateway-url.js), [calibrate.js](app/calibrate.js), [scale.js](app/scale.js) |
 | ChatGPT | [codex.js](app/codex.js) |
 | Claude Code | [claude.js](app/claude.js) |
-| API keys and your own server | [chat-completions.js](app/chat-completions.js) and [chat-stream.js](app/chat-stream.js) are shared. Then [openai.js](app/openai.js), also for Google without live, [openrouter.js](app/openrouter.js), [vercel.js](app/vercel.js), also for your own server, [deepseek.js](app/deepseek.js), [trustedrouter.js](app/trustedrouter.js) |
+| API keys and your own server | [chat-completions.js](app/chat-completions.js) and [chat-stream.js](app/chat-stream.js) are shared. Then [openai.js](app/openai.js), also for Google without live, [openrouter.js](app/openrouter.js), [vercel.js](app/vercel.js), also for your own server, [deepseek.js](app/deepseek.js), [trustedrouter.js](app/trustedrouter.js), [evren.js](app/evren.js) |
 | Live conversations | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [realtime.js](app/realtime.js), [minicpm.js](app/minicpm.js) |
 | Private AI, Ollama and Studio | [local-vision.js](app/local-vision.js) |
 | Windows | [bar.js](app/bar.js), [settings.js](app/settings.js), [setup-window.js](app/setup-window.js), [setup.js](app/setup.js), [coach.js](app/coach.js), [helper.js](app/helper.js), [menu.js](app/menu.js), [overlay.js](app/overlay.js), [label.js](app/label.js) |

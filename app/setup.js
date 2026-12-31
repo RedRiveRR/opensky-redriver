@@ -803,15 +803,20 @@ const screens = {
                 "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.",
                 { computer: here() },
               )
-            : service
+            : service?.name === "Evren"
               ? tr(
-                  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.",
-                  { computer: here(), service: service.name },
-                )
-              : tr(
-                  "Encrypted on {computer}. Only ever sent to the service it belongs to.",
+                  "Encrypted on {computer}. Only ever sent to Evren. It keeps a record of requests and asks you not to send personal or confidential information.",
                   { computer: here() },
-                ),
+                )
+              : service
+                ? tr(
+                    "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.",
+                    { computer: here(), service: service.name },
+                  )
+                : tr(
+                    "Encrypted on {computer}. Only ever sent to the service it belongs to.",
+                    { computer: here() },
+                  ),
         ),
       );
     }

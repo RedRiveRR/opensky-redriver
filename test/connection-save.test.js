@@ -418,13 +418,19 @@ test("Switch AI can check an inactive OpenRouter environment key without exposin
   const { checks, writes, invoke } = session(initial, env);
   const payloads = [];
   const panel = { addEventListener() {}, querySelector() {}, append() {} };
+  const tips = [];
   const ui = {
+    ...require("../app/ai"),
     panel,
     window: panel,
     $: () => panel,
     fail: assert.fail,
     h() {},
-    tip() {},
+    choices() {},
+    row() {},
+    segments() {},
+    toggles() {},
+    tip: (text) => tips.push(text),
     reason: (e) => e.message,
     tr: (s, args) => s.replace("{variable}", args?.variable),
     opens: (title, detail, onclick) => ({ title, detail, onclick }),
@@ -446,6 +452,7 @@ test("Switch AI can check an inactive OpenRouter environment key without exposin
       `\npage = "switch";
       applyPrefs = (saved) => Object.assign(prefs, saved);
       go = (next) => page = next;
+      this.pages = pages;
       () => pages.switch().find((entry) => entry?.title === "OpenRouter");`,
     ui,
   );
@@ -481,6 +488,26 @@ test("Switch AI can check an inactive OpenRouter environment key without exposin
   assert.equal(row(), undefined);
   ui.prefs.provider = "routerlive";
   assert.equal(row(), undefined);
+
+  // Evren’s key gets a row of its own, next to the one for OpenRouter.
+  const evren = () =>
+    ui.pages.switch().find((entry) => entry?.title === "Evren");
+  ui.prefs.provider = "chatgpt";
+  assert.equal(evren(), undefined);
+  ui.prefs.credentials = credentials(initial, {
+    ...env,
+    EVREN_API_KEY: "evren_llm_synthetic",
+  });
+  assert.equal(evren()?.detail, "Key from EVREN_API_KEY");
+  assert.ok(row());
+  tips.length = 0;
+  ui.pages.ai();
+  assert.deepEqual(tips, []);
+  ui.prefs.provider = "evren";
+  assert.equal(evren(), undefined);
+  tips.length = 0;
+  ui.pages.ai();
+  assert.match(tips.join(), /not to send personal or confidential information/);
 });
 
 test("an entered key is checked and used although Windows has one too", async () => {

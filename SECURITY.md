@@ -41,6 +41,7 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | DeepSeek API | Whisper transcribes speech on this computer. For model requests, DeepSeek receives your text, recent conversation, tool results and a current screenshot. Your key is used to list models. Exact built-in commands bypass DeepSeek. |
 | OpenRouter API | OpenRouter and the providers it routes to receive text and screenshots. Whisper transcribes speech on this computer. If you connected it on Linux in 0.9.20 or earlier, they also receive voice clips if the model accepts audio, until you choose the model again. Opensky uses OpenRouter’s public catalog to list models. |
 | TrustedRouter API | Opensky uses TrustedRouter’s public model catalog without credentials. For model requests, TrustedRouter and the model provider receive your prompt or transcript, custom instructions, recent conversation, tool results and current screenshots. Whisper transcribes microphone audio on this computer. Exact built-in commands bypass the gateway. |
+| [Evren API](#evren) | Whisper transcribes speech on this computer. For model requests, Evren receives your text, custom instructions, recent conversation, tool results and a current screenshot. Your key is used to list models. Exact built-in commands bypass Evren. |
 | Gemini Live · Google AI Studio | Google receives your microphone audio and updates from your selected screen throughout a listening session. |
 | Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
 
@@ -57,6 +58,17 @@ Only connect to a server you trust to see your screen and suggest desktop action
  Opensky rejects redirects, credentials in the URL, query strings and fragments. The URL is stored in plain text, so keep secrets out of the path too.
 
 Enter a key when you connect your server, if it needs one, or set both `OPENSKY_CUSTOM_BASE_URL` and `OPENSKY_CUSTOM_API_KEY` before starting Opensky. The environment key takes precedence only at the matching API root, until you enter a key for that address. Opensky never borrows a key from another provider. Changing the host, port, scheme or path clears the previous saved key and turns off automatic listening. A trailing slash makes no difference.
+
+### Evren
+
+[EVREN](https://evren.ssyz.org.tr) is run by Türkiye’s Presidency of Defence Industries. I read version 2 of its LLM API terms, in force since 22 December 2026. They say:
+
+- Evren records requests and answers to provide the service, detect misuse and keep it secure. It decides how long to keep them.
+- It doesn’t train models on them without your permission, and doesn’t send them abroad.
+- **You must not send personal, confidential or sensitive information.** You’re responsible if you do.
+- Your key is only for you.
+
+A screenshot can contain all of that. Close or move private windows first, or turn on **One window only**. Opensky shows a reminder next to the key and under **Settings → Your AI**.
 
 ### Local connections
 
@@ -254,7 +266,7 @@ The updater checks the file against the SHA-512 digest in the release metadata. 
 
 - Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection). A key you enter in Opensky while such a variable is set replaces it for that service. The preferences file remembers for which service, not which key.
 - On startup, Opensky keeps its provider credentials in the main process and removes variables ending in `_API_KEY` from the environment it passes to other apps. This leaves your shell unchanged. If an app needs its own key, launch it separately.
-- Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Vercel AI Gateway, DeepSeek, Google and OpenAI each have their own key.
+- Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Vercel AI Gateway, DeepSeek, Evren, Google and OpenAI each have their own key.
 - Opensky also stores how far you got in setup, your shortcut, where its icon appears and whether voice is on.
 - For up to 40 models, Opensky stores in plain text whether they give places in pixels, with the service, the address of your own server and the date.
 - Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.

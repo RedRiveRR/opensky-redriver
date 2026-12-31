@@ -2,16 +2,16 @@
 
 # Every screen
 
-117 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+119 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
-- [Choose your AI](#choose-your-ai) (18)
+- [Choose your AI](#choose-your-ai) (19)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
 - [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
-- [Settings](#settings) (25)
+- [Settings](#settings) (26)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (16)
 - [Updates](#updates) (5)
@@ -140,6 +140,12 @@
 `key-openrouter` · Terra first, with speech turned into text locally.
 
 <img src="screens/key-openrouter.jpg" width="500" alt="API key: OpenRouter" />
+
+### API key: Evren
+
+`key-evren` · Says that it keeps a record, before anything is sent.
+
+<img src="screens/key-evren.jpg" width="500" alt="API key: Evren" />
 
 ### API key: which service?
 
@@ -410,6 +416,12 @@
 `settings-ai-aim` · Says so under the model, so nobody wonders about the clicks.
 
 <img src="screens/settings-ai-aim.jpg" width="500" alt="Your AI with a model that points badly" />
+
+### Your AI with an Evren key
+
+`settings-ai-evren` · A reminder of what not to send stays under the models.
+
+<img src="screens/settings-ai-evren.jpg" width="500" alt="Your AI with an Evren key" />
 
 ### Switch AI
 
