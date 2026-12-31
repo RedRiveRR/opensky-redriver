@@ -280,6 +280,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 | **AI-12** | A slow or busy internet connection can still download the private model and reach the online services. Opensky gives each address of a server up to a second to answer before it tries the next one. |
 | **AI-13** | If the private AI needs more than 30 seconds for a picture of your screen, it gets smaller ones until you restart Opensky. That takes less than half the time, but small print is harder for it to read. |
 | **AI-14** | Downloads and online services use the proxy that’s set on your computer, as your browser does. That includes programs such as V2Ray in “system proxy” mode. Opensky notices when you turn them on or off. A server on this computer is always reached directly, and so is one on your network without a secure connection. |
+| **AI-15** | Some models give a place in pixels of the picture and others from 0 to 1000 across it, whatever they are told. So before a model gets its first picture of your screen, Opensky shows it a drawn one with four colored squares and sees where it points. That’s one or two small requests to the AI you chose, after you ask for something and never before. Opensky keeps the answer for 30 days, for that model at that service. If it takes longer than 20 seconds, your request goes on and the answer counts from the next connection. Live conversations, the private AI, Ollama and MonstarX Studio always use 0 to 1000. A place outside the picture is refused, never moved to the nearest one inside. |
 
 ### Screens
 
@@ -315,7 +316,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 </tr>
 </table>
 
-**Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts, and [proxy.js](app/proxy.js) follows its proxy setting. [conversation.js](app/conversation.js) spots follow-up questions. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [proxy](test/proxy.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js).
+**Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts, and [proxy.js](app/proxy.js) follows its proxy setting. [conversation.js](app/conversation.js) spots follow-up questions. [calibrate.js](app/calibrate.js) sees how a model counts, and [scale.js](app/scale.js) turns its pixels into places on the screen. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [proxy](test/proxy.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js), [where a model points](test/calibrate.test.js), [pixels](test/scale.test.js).
 
 More: [what each one costs](docs/costs.md) · [running it all locally](docs/local.md) · [how fast they are](docs/latency.md)
 
@@ -1231,7 +1232,7 @@ Opensky keeps these in its own folder.
 
 | File | What’s in it |
 | --- | --- |
-| `preferences.json` | Your settings and instructions as plain text, and your keys, encrypted. Changes are written to a private temporary file in the same folder, and flushed to the disk, before replacing the saved copy. A failed write or a power cut leaves the previous or the new settings intact. |
+| `preferences.json` | Your settings and instructions as plain text, and your keys, encrypted. Also which models give places in pixels. Changes are written to a private temporary file in the same folder, and flushed to the disk, before replacing the saved copy. A failed write or a power cut leaves the previous or the new settings intact. |
 | `workflows.json` | Your workflows, as plain text |
 | `models/` | The private AI, if you downloaded it |
 | `connector/` | Codex and its desktop tool host for ChatGPT. If an older copy lacks the host, choose ChatGPT in setup to add it from the verified package. |
@@ -1330,7 +1331,7 @@ flowchart LR
 | Checks, questions and numbers | Everything in [app/controls](app/controls) |
 | Mouse, keyboard and screen | [native.js](app/native.js), [pointer.js](app/pointer.js), [input-guard.js](app/input-guard.js), [paste.js](app/paste.js), [share.js](app/share.js), [linux.js](app/linux.js), [input-method.js](app/input-method.js), [gnome.js](app/gnome.js), [wayland.js](app/wayland.js), [windows-apps.js](app/windows-apps.js) |
 | Voice | [audio.js](app/audio.js), [speech.js](app/speech.js), [whisper.js](app/whisper.js), [local-services.js](app/local-services.js) |
-| Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [certificates.js](app/certificates.js), [proxy.js](app/proxy.js), [gateway-url.js](app/gateway-url.js) |
+| Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [certificates.js](app/certificates.js), [proxy.js](app/proxy.js), [gateway-url.js](app/gateway-url.js), [calibrate.js](app/calibrate.js), [scale.js](app/scale.js) |
 | ChatGPT | [codex.js](app/codex.js) |
 | API keys and your own server | [chat-completions.js](app/chat-completions.js) and [chat-stream.js](app/chat-stream.js) are shared. Then [openai.js](app/openai.js), also for Google without live, [openrouter.js](app/openrouter.js), [vercel.js](app/vercel.js), also for your own server, [deepseek.js](app/deepseek.js), [trustedrouter.js](app/trustedrouter.js) |
 | Live conversations | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [realtime.js](app/realtime.js), [minicpm.js](app/minicpm.js) |
@@ -1356,6 +1357,7 @@ flowchart LR
 | `npm run bench:desktop` and `npm run bench:desktop:window` | [Verify task outcomes](docs/desktop-benchmarks.md) in memory and in a hidden Electron window, counting wrong actions and false pauses | Each desktop CI run |
 | `npm run test:voice` | [How well it hears spoken requests](docs/fast-voice.md) in a quiet and a noisy room, and what interrupts it. Needs the built speech server and a Mac’s voices | Changes to voice |
 | `npm run test:understanding` | [How well a real AI carries out everyday tasks](docs/desktop-benchmarks.md#everyday-tasks-with-a-real-ai) in stand-in apps. Uses your ChatGPT plan | Changes to what the AI is told, run by hand |
+| `npm run test:aim` | [Where a real AI points](docs/desktop-benchmarks.md#where-a-real-ai-points) on a small keypad in each corner of two screens. Clicks nothing. Uses your ChatGPT plan or an API key | Changes to positions or to what the AI is told about them, run by hand |
 | `npm run audit:deps` | Checks the packages we depend on | Changes to packages |
 | `npm run pack` | Builds the app on your computer, as **Opensky Dev** | Changes to packaging |
 

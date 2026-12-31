@@ -21,7 +21,7 @@ function modelScale(Client, key, service) {
             ),
         },
     result: () =>
-      forced ??
+      forced ||
       Object.values(saved)
         .map(({ scale, weak }) => scale + (weak ? ", weak" : ""))
         .join(),

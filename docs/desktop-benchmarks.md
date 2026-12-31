@@ -114,6 +114,28 @@ On 31 December 2026 I checked where the model clicks on different screens, witho
 
 No click got worse. In 25 longer tasks, two runs each, it made no difference on the Retina screen (7 passed) and helped on the widest one (4 instead of 1). Looking closer before every click was slower and no better.
 
+## Where a real AI points
+
+Some models give a place in pixels of the picture, others from 0 to 1000 across it. Opensky [measures that once](../PRODUCT.md#your-ai) for each model. This check shows whether the clicks then land on the right button. Run it by hand after a change to positions or to what the AI is told about them.
+
+```sh
+npm run test:aim
+OPENSKY_MODEL=<model> npm run test:aim -- google
+```
+
+It draws a keypad as small as the Windows Calculator in each corner of a 1920 × 1080 and a 2560 × 1440 screen, in a hidden window, and asks for one key at a time, 24 in all. The production client, instructions, measuring and conversion decide where the click would go. Nothing is clicked, and nothing reads the real desktop. It passes if at least 95% of the clicks land on the right key.
+
+Without a name it uses Codex signed in to ChatGPT, and your plan. `openai`, `google`, `openrouter`, `vercel` and `custom` use the key in their [environment variable](../README.md#choose-a-connection) and cost money. `OPENSKY_SCALE=grid` skips the measuring and always asks for 0 to 1000, as Opensky did before.
+
+| Model | Scale | Right key | Median |
+| --- | --- | ---: | ---: |
+| GPT-6 Luna | Always 0 to 1000 | 2 of 24 | 3.8 s |
+| GPT-6 Luna | Measured: pixels | 24 of 24 | 3.7 s |
+| The same, second run | Measured: pixels | 24 of 24 | 3.7 s |
+| GPT-5.6 Luna | Measured: pixels | 23 of 24 | 48.7 s |
+
+These runs were on 31 December 2026 on one Windows 11 computer. In eight of the [everyday tasks](#everyday-tasks-with-a-real-ai), GPT-6 Luna passed two with 0 to 1000 and five with pixels. No other service has been measured yet.
+
 ## Reading a result
 
 The commands print one JSON line per case and a summary. The window test then reports the daily report and inventory cases separately. Any mismatch fails the run. A wrong action is an unexpected click or a click on a different control at that point in the sequence. A missing click also fails its case. A false pause is an interruption in a case expected to complete. The gate requires every case to pass, zero wrong actions and zero false pauses.

@@ -45,6 +45,8 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 
 If an AI behind an API key or your own server sends a reply that Opensky can’t use, Opensky can send that same view to the same service once more to ask for a correction. This can happen several times in a request, but never twice in a row.
 
+Before a model gets its first picture of your screen, Opensky sends the service you chose a drawn picture with four colored squares and asks it to label them. This shows whether the model gives places in pixels or from 0 to 1000. The picture is the same for everyone and holds nothing from your screen, your request or your instructions. It goes out only after you ask for something, once or twice per model and month, or per day for a model that points badly both ways. If the service doesn’t answer, Opensky waits at least 10 minutes before it tries again. Live conversations and models on this computer through Opensky, Ollama or Studio don’t get it.
+
 ### Custom gateways
 
 Only connect to a server you trust to see your screen and suggest desktop actions. Use HTTPS for remote servers. HTTP works on `localhost`, `127.0.0.1` and `[::1]`. Since 0.9.0, HTTP also works for private network addresses (10.x, 172.16–31.x, 192.168.x, `.local` and IPv6 local addresses). Opensky warns you first, because others on a shared network could read your screenshots and key.
@@ -253,6 +255,7 @@ The updater checks the file against the SHA-512 digest in the release metadata. 
 - On startup, Opensky keeps its provider credentials in the main process and removes variables ending in `_API_KEY` from the environment it passes to other apps. This leaves your shell unchanged. If an app needs its own key, launch it separately.
 - Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Vercel AI Gateway, DeepSeek, Google and OpenAI each have their own key.
 - Opensky also stores how far you got in setup, your shortcut, where its icon appears and whether voice is on.
+- For up to 40 models, Opensky stores in plain text whether they give places in pixels, with the service, the address of your own server and the date.
 - Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.
 - To save settings, Opensky creates a temporary file named `preferences.json.<random ID>` in that directory with the same key encryption and owner-only file mode. It replaces `preferences.json` only after flushing the new file to the disk and closing it. A failed save removes the temporary file. An abrupt process exit can leave a temporary copy behind.
 
