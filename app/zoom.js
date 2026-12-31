@@ -1,7 +1,6 @@
 // Only request/response vision connections can return a close-up as their
 // next (and only) image. The executor never accepts a zoom action.
 const {
-  tool,
   validate,
   modelTool,
   modelSteps,
@@ -43,9 +42,10 @@ const detailActions = [
   "line",
   "wait",
 ];
-function detailTool() {
-  const detail = structuredClone(tool);
-  detail.description = detailPrompt;
+function detailTool({ scale }) {
+  const detail = structuredClone(modelTool({ scale }));
+  detail.description =
+    scale === "pixels" ? inPixels(detailPrompt) : detailPrompt;
   const { steps } = detail.parameters.properties;
   steps.maxItems = 1;
   const properties = steps.items.properties;
@@ -268,7 +268,9 @@ class View {
   }
 
   get tool() {
-    return this.region ? detailTool() : desktopTool(this.#client, this.canZoom);
+    return this.region
+      ? detailTool(this.#client)
+      : desktopTool(this.#client, this.canZoom);
   }
 
   resolve(batch) {

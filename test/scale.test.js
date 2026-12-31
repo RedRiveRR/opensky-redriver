@@ -202,6 +202,12 @@ test("a close-up is measured by its own size", async () => {
   assert.match(prompt, /^Close-up only\. Use the pixels of this image/);
   assert.doesNotMatch(prompt, /1000/);
   assert.equal(hint, "The image is 720 × 540 pixels.");
+  // What it may send names the same scale, and a point can be beyond 1000.
+  const { description, parameters } = looking.tool;
+  assert.match(description, /^Close-up only\. Use the pixels of this image/);
+  assert.doesNotMatch(JSON.stringify(looking.tool), /1000/);
+  const { x, w } = parameters.properties.steps.items.properties;
+  assert.deepEqual([x, w], Array(2).fill({ type: "number", minimum: 0 }));
   // The middle of the close-up is the middle of the rectangle.
   assert.deepEqual(looking.resolve([click(360, 270)]).steps, [click(500, 400)]);
   assert.throws(
