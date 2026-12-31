@@ -280,7 +280,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 | **AI-12** | A slow or busy internet connection can still download the private model and reach the online services. Opensky gives each address of a server up to a second to answer before it tries the next one. |
 | **AI-13** | If the private AI needs more than 30 seconds for a picture of your screen, it gets smaller ones until you restart Opensky. That takes less than half the time, but small print is harder for it to read. |
 | **AI-14** | Downloads and online services use the proxy that’s set on your computer, as your browser does. That includes programs such as V2Ray in “system proxy” mode. Opensky notices when you turn them on or off. A server on this computer is always reached directly, and so is one on your network without a secure connection. |
-| **AI-15** | Some models give a place in pixels of the picture and others from 0 to 1000 across it, whatever they are told. So before a model gets its first picture of your screen, Opensky shows it a drawn one with four colored squares and sees where it points. That’s one or two small requests to the AI you chose, after you ask for something and never before. Opensky keeps the answer for 30 days, for that model at that service. If it takes longer than 20 seconds, your request goes on and the answer counts from the next connection. Live conversations, the private AI, Ollama and MonstarX Studio always use 0 to 1000. A place outside the picture is refused, never moved to the nearest one inside. |
+| **AI-15** | Some models give a place in pixels of the picture and others from 0 to 1000 across it, whatever they are told. So before a model gets its first picture of your screen, Opensky shows it a drawn one with four colored squares and sees where it points. That’s one or two small requests to the AI you chose, after you ask for something and never before. Opensky keeps the answer for 30 days, for that model at that service. If it takes longer than 20 seconds, your request goes on and the answer counts from the next connection. If a model misses the squares both ways, **Settings → Your AI** says under its name that it often clicks in the wrong place, and Opensky measures it again after a day. Live conversations, the private AI, Ollama and MonstarX Studio always use 0 to 1000. A place outside the picture is refused, never moved to the nearest one inside. |
 
 ### Screens
 
@@ -1047,6 +1047,7 @@ If you close Settings while Opensky checks a choice in **More models**, the comm
 </tr>
 <tr>
 <td align="center" width="33%"><img src="design/screens/win-settings.jpg" width="280" alt="Settings"><br>Settings<br><code>win-settings</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-ai-aim.jpg" width="280" alt="Your AI with a model that points badly"><br>Your AI with a model that points badly<br><code>settings-ai-aim</code></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="design/screens/settings-window.jpg" width="280" alt="One window only"><br>One window only<br><code>settings-window</code></td>

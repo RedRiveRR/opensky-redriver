@@ -276,6 +276,8 @@ const pages = {
     const pair = livePair(prefs.provider);
     const live = isLive(prefs.provider);
     const name = tr(serviceName(prefs.provider));
+    // It missed the drawn picture, so its clicks often miss too.
+    const misses = (m) => !!prefs.weak && key(m) === current;
     return [
       section(
         "switch",
@@ -290,7 +292,10 @@ const pages = {
           list.map((m, i) => ({
             value: key(m),
             title: m.name,
-            detail: tr(m.detail),
+            detail: misses(m)
+              ? tr("Often clicks in the wrong place. Choose another model.")
+              : tr(m.detail),
+            warn: misses(m),
             badge: !i && list.length > 1 && !live && tr("Suggested"),
           })),
           current,

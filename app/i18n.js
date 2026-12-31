@@ -501,6 +501,8 @@ const korean = {
   "Type instead": "대신 입력하기",
   "Try again": "다시 시도",
   "Learning how this AI points": "이 AI가 위치를 가리키는 방식을 확인하는 중",
+  "Often clicks in the wrong place. Choose another model.":
+    "엉뚱한 곳을 자주 클릭합니다. 다른 모델을 선택하세요.",
   "Looking at your screen": "화면을 보는 중",
   "Couldn’t find that on your screen.": "화면에서 찾을 수 없습니다.",
   "Ask Opensky": "Opensky에게 요청",
@@ -1575,6 +1577,8 @@ const simplifiedChinese = {
   "Type instead": "改用键盘输入",
   "Try again": "重试",
   "Learning how this AI points": "正在了解这个 AI 如何指位置",
+  "Often clicks in the wrong place. Choose another model.":
+    "经常点错位置。请选择其他模型。",
   "Looking at your screen": "正在查看你的屏幕",
   "Couldn’t find that on your screen.": "在屏幕上找不到它。",
   "Ask Opensky": "询问 Opensky",
@@ -2652,6 +2656,8 @@ const traditionalChinese = {
   "Type instead": "改用鍵盤輸入",
   "Try again": "重試",
   "Learning how this AI points": "正在了解這個 AI 如何指位置",
+  "Often clicks in the wrong place. Choose another model.":
+    "經常點錯位置。請選擇其他模型。",
   "Looking at your screen": "正在查看你的螢幕",
   "Couldn’t find that on your screen.": "在螢幕上找不到它。",
   "Ask Opensky": "詢問 Opensky",

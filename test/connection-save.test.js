@@ -11,7 +11,7 @@ const { codexModels, credentials, modelSettings } = require("../app/providers");
 
 // Run the real connection and settings handlers with a fake key store, disk
 // and provider. Each key check completes when the test chooses.
-function session(initial = {}, env = {}, file) {
+function session(initial = {}, env = {}, file, more = {}) {
   const handlers = {};
   const checks = [];
   const catalogs = [];
@@ -89,6 +89,7 @@ function session(initial = {}, env = {}, file) {
     "./save-file": file
       ? require("../app/save-file")
       : { saveFile: (_, data) => writes.push(JSON.parse(data)) },
+    ...more,
   };
   const filename = require.resolve("../app/main");
   const load = createRequire(filename);
@@ -101,6 +102,7 @@ function session(initial = {}, env = {}, file) {
         provider: provider(),
         model: config.models?.[provider()],
         ...chatHearing(),
+        ...aiming(),
       });
       return { settings: () => settings(), setup, remember };`,
     ["require", "process", "initial", "file"],
@@ -228,6 +230,56 @@ test("Settings knows whether the chosen ChatGPT model can hear", async () => {
   assert.equal(settings().deaf, true);
   await invoke("connect", { connection: "here", model: "qwen3-vl-2b" });
   assert.equal(settings().deaf, false);
+});
+
+test("Settings knows whether the chosen model misses what it points at", () => {
+  const at = Date.now();
+  const mine = "http://localhost:8080/v1";
+  const other = "http://localhost:9090/v1";
+  const weak = (provider, model, customBaseUrl = "") =>
+    session({
+      provider,
+      models: { [provider]: model },
+      customBaseUrl,
+      scales: {
+        "chatgpt misses": { scale: "pixels", weak: true, at },
+        "chatgpt hits": { scale: "pixels", weak: false, at },
+        [`custom ${mine} misses`]: { scale: "grid", weak: true, at },
+      },
+    }).settings().weak;
+  assert.equal(weak("chatgpt", "misses"), true);
+  assert.equal(weak("chatgpt", "hits"), false);
+  assert.equal(weak("chatgpt", "never measured"), false);
+  // The same name at another service can be another model.
+  assert.equal(weak("openai", "misses", mine), false);
+  assert.equal(weak("custom", "misses", mine), true);
+  assert.equal(weak("custom", "misses", other), false);
+});
+
+test("Settings hears at once that a model misses, also when ChatGPT picked it", async () => {
+  const drawn = [];
+  const { invoke, settings, setup, clients, warm } = session(
+    { models: {} },
+    {},
+    undefined,
+    {
+      "./calibrate": {
+        ...require("../app/calibrate"),
+        measure: async () => ({ scale: "pixels", weak: true }),
+      },
+    },
+  );
+  setup.send = (name, data) => name === "prefs" && drawn.push(data.weak);
+  warm();
+  const [{ selected, scaleOf }] = clients;
+  selected("picked", []);
+  assert.equal(settings().weak, false);
+  await scaleOf("picked", async () => {});
+  assert.equal(settings().weak, true);
+  assert.deepEqual(drawn, [false, true]);
+  // Another AI starts without it, and ends the wait of the first one.
+  await invoke("connect", { connection: "here", model: "qwen3-vl-2b" });
+  assert.equal(settings().weak, false);
 });
 
 test("a model that an old Codex doesn't know says how to get it", async () => {

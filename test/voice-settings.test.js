@@ -20,6 +20,7 @@ function settingsPages(prefs, catalog) {
     panel: { addEventListener() {} },
     fail: assert.fail,
     choices: (_, rows) => ({ rows }),
+    segments: () => ({}),
     $: () => ({ querySelector() {} }),
     h: () => ({
       value: "",
@@ -70,7 +71,11 @@ function settingsPages(prefs, catalog) {
   const open = (name) =>
     vm.runInContext(`pages.${name}()`, page).filter((r) => r?.title);
   const models = () => vm.runInContext("pages.models()", page);
-  return { open, sent, asked, models };
+  // The models to choose from on the page of the AI.
+  const offered = () => [
+    ...vm.runInContext("pages.ai()", page).find((r) => r?.rows).rows,
+  ];
+  return { open, sent, asked, models, offered };
 }
 
 test("More models finds the displayed name and the server ID beyond the first 60 rows", async () => {
@@ -148,6 +153,27 @@ test("the Voice page asks ChatGPT only while the answer matters and isn't known"
     open("voice");
     assert.deepEqual(sent, [], JSON.stringify(prefs));
   }
+});
+
+test("a model that misses what it points at says so where it was chosen", () => {
+  const text = "Often clicks in the wrong place. Choose another model.";
+  const warned = (prefs) =>
+    settingsPages(prefs)
+      .offered()
+      .filter((m) => m.warn)
+      .map(({ value, detail }) => [value, detail]);
+  assert.deepEqual(warned({ weak: true }), [["chatgpt gpt-6.1-terra", text]]);
+  assert.deepEqual(warned({ weak: false }), []);
+  // One that isn't in the short list gets a row of its own.
+  assert.deepEqual(
+    warned({
+      provider: "custom",
+      model: "my-model",
+      credentials: {},
+      weak: true,
+    }),
+    [["custom my-model", text]],
+  );
 });
 
 test("turning a live conversation on or off keeps both models somebody chose", () => {

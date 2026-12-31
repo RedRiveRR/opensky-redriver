@@ -1090,6 +1090,7 @@ function settings() {
     // Who turns speech into text: this computer or the AI itself.
     hears: hearsDirectly() ? "ai" : "here",
     ...chatHearing(),
+    ...aiming(),
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
@@ -1145,6 +1146,13 @@ function chatHearing() {
     deaf: matters && (chatEars.has(model) ? !chatEars.get(model) : null),
     hearers: [...chatEars.keys()].filter((id) => chatEars.get(id)),
   };
+}
+// `weak` says that the chosen model missed the drawn picture, so it often clicks
+// in the wrong place too.
+function aiming() {
+  const id = provider();
+  const model = modelSettings(config, providerEnv)[id] || chosen;
+  return { weak: scales.weak(serviceId(serviceOf(id)), model) };
 }
 function refreshSettings() {
   if (waylandOnly) return;
@@ -3510,13 +3518,21 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
 let chosen = "";
 // Which scale each model points in. The same name can be another model on
 // another server.
+const serviceOf = (provider) => ({
+  provider,
+  ...(provider === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+});
+const serviceId = ({ provider, baseUrl }) =>
+  [provider, baseUrl].filter(Boolean).join(" ");
 const scales = new Scales({
   read: () => config.scales,
-  write: (next) => write({ ...config, scales: next }),
+  write(next) {
+    write({ ...config, scales: next });
+    refreshSettings();
+  },
 });
 const scaleOf = (Client, key, service) => async (model, begin) => {
-  const { provider, baseUrl } = service;
-  const name = [provider, baseUrl].filter(Boolean).join(" ");
+  const name = serviceId(service);
   const known = scales.known(name, model);
   if (known) return known;
   await begin();
@@ -3619,8 +3635,7 @@ function connect() {
     }, 600);
   }
   const service = {
-    provider: mode,
-    ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+    ...serviceOf(mode),
     audioEnabled: !!config.routerAudio,
   };
   const client = new Client(key, {

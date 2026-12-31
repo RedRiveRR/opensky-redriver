@@ -221,9 +221,6 @@ button svg {
   font-size: var(--size-caption);
   line-height: 1.4;
 }
-.ln small.warn {
-  color: var(--color-warn);
-}
 .ln .r {
   align-items: center;
   color: var(--color-text-2);
@@ -343,6 +340,10 @@ button.ln:disabled {
   font-size: var(--size-caption);
   font-weight: 400;
   line-height: 1.4;
+}
+.ln small.warn,
+.md small.warn {
+  color: var(--color-warn);
 }
 .md > i {
   border-radius: 50%;

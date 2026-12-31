@@ -146,13 +146,18 @@ function choose(group, options, current, change) {
 const choices = (label, list, current, change) =>
   choose(
     h(".mds", { "aria-label": label }),
-    list.map(({ value, title, detail, badge, disabled }) => ({
+    list.map(({ value, title, detail, warn, badge, disabled }) => ({
       value,
       node: h(
         "button.md",
         { disabled },
         h("i"),
-        h("span", null, title, detail && h("small", null, detail)),
+        h(
+          "span",
+          null,
+          title,
+          detail && h("small" + (warn ? ".warn" : ""), null, detail),
+        ),
         badge && h("em", null, badge),
       ),
     })),

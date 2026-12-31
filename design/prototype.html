@@ -4282,6 +4282,9 @@
                     [plain(S.model), "Runs on " + here() + "."],
                   ]
                 ).map((m, i) => [m[0], m[1], i ? "" : "Suggested"]);
+          if (S.set.weak)
+            l[S.set.model || 0][1] =
+              '<span style="color:var(--color-warn)">Often clicks in the wrong place. Choose another model.</span>';
           return page(
             "Your AI",
             `${link(S.ai, gpt ? "Signed in" : S.ai === "On-device AI" ? "On " + here() : "Key saved on " + here(), "Switch", 'data-pg="switch"')}<div class="lab">Model</div>${pick("model", l)}${
@@ -5916,6 +5919,16 @@
               "Live conversation appears only where it exists.",
               () => {
                 google();
+                sett("ai");
+              },
+            ],
+            [
+              "settings-ai-aim",
+              "Your AI with a model that points badly",
+              "Says so under the model, so nobody wonders about the clicks.",
+              () => {
+                S.set.weak = 1;
+                S.set.model = 1;
                 sett("ai");
               },
             ],
