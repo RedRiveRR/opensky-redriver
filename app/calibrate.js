@@ -130,8 +130,8 @@ class Scales {
   #running = new Map();
   #failed = new Map();
 
-  constructor({ read, write, now = Date.now }) {
-    Object.assign(this, { read, write, now });
+  constructor({ read, write, now = Date.now, patience = 20000 }) {
+    Object.assign(this, { read, write, now, patience });
   }
 
   #all() {
@@ -166,19 +166,25 @@ class Scales {
     const known = this.known(name, model);
     if (known) return known;
     const id = `${name} ${model}`;
-    if (!this.#running.has(id))
-      this.#running.set(
-        id,
-        run()
-          .catch(() => {})
-          .then((result) => {
-            this.#running.delete(id);
-            if (result) this.#keep(id, result);
-            else this.#failed.set(id, this.now() + 600000);
-            return result?.scale ?? this.#best(id, model);
-          }),
-      );
-    return this.#running.get(id);
+    if (this.#running.has(id)) return this.#running.get(id);
+    const { promise, resolve } = Promise.withResolvers();
+    this.#running.set(id, promise);
+    // Some models need a minute for a picture. The request goes on without the
+    // answer then, and the next one has it.
+    const timer = setTimeout(
+      () => resolve(this.#best(id, model)),
+      this.patience,
+    );
+    run()
+      .catch(() => {})
+      .then((result) => {
+        clearTimeout(timer);
+        this.#running.delete(id);
+        if (result) this.#keep(id, result);
+        else this.#failed.set(id, this.now() + 600000);
+        resolve(result?.scale ?? this.#best(id, model));
+      });
+    return promise;
   }
 
   #keep(id, { scale, weak }) {

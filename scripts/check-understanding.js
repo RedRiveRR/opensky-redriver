@@ -14,6 +14,7 @@ const { OnDevice, model } = require("../app/on-device");
 const { upToNextLook } = require("../app/controls/guard");
 const { jpeg, compositorDetail } = require("../app/controls/detail");
 const { apps, tasks, style } = require("./understanding-apps");
+const { modelScale } = require("./model-scale");
 
 const profile = mkdtempSync(join(tmpdir(), "opensky-understanding-"));
 app.setPath("userData", profile);
@@ -28,6 +29,8 @@ const [programs, folder] = [
 ];
 const device = programs && new OnDevice({ programs, folder });
 const deadline = 90000;
+// One measurement for all tasks. The private AI always counts 0 to 1000.
+const scale = modelScale(Subscription, null, { provider: "chatgpt" });
 const codes = {
   enter: ["Enter", 13, "\r"],
   tab: ["Tab", 9],
@@ -132,6 +135,7 @@ async function attempt(win, task) {
   const client = new (device ? LocalVision : Subscription)(null, {
     provider: device ? "here" : "chatgpt",
     model: device ? model.id : process.env.OPENSKY_MODEL,
+    ...(device ? {} : scale.options),
     server: () => device.start(),
     language: "auto",
     preferences: process.env.OPENSKY_PREFERENCES || "",
@@ -266,6 +270,7 @@ async function main() {
       medianFirstMs: middle(results.map((r) => r.firstMs)),
       medianMs: middle(results.map((r) => r.ms)),
       batches: results.reduce((sum, r) => sum + r.batches, 0),
+      ...(device ? {} : { scale: scale.result() }),
       failed: results.filter((r) => !r.passed).map((r) => r.task),
     }),
   );
@@ -282,7 +287,12 @@ app
   )
   .then((code) => {
     device?.close();
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
     app.exit(code);
   });
+// Windows can hold on to a few files until the program is gone.
+process.on("exit", () => {
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 2 });
+  } catch {}
+});
 app.on("window-all-closed", () => {});

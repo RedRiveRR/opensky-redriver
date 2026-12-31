@@ -284,6 +284,24 @@ test("nothing is kept when measuring failed, and it doesn't fail each time", asy
   assert.equal(await find(undefined), "grid");
 });
 
+test("a slow model doesn't hold up the request, and is still measured", async () => {
+  let saved = {};
+  const scales = new Scales({
+    read: () => saved,
+    write: (next) => (saved = next),
+    patience: 5,
+  });
+  let finish;
+  const run = () => new Promise((resolve) => (finish = resolve));
+  assert.equal(await scales.find("openai", "gpt-slow", run), "pixels");
+  assert.deepEqual(saved, {});
+  // The next request doesn't start a second one.
+  assert.equal(await scales.find("openai", "gpt-slow", assert.fail), "pixels");
+  finish({ scale: "grid", weak: false });
+  await tick();
+  assert.equal(scales.known("openai", "gpt-slow"), "grid");
+});
+
 test("a full disk doesn't stop the request", async () => {
   const scales = new Scales({
     read: () => {},
