@@ -429,6 +429,9 @@ class Subscription {
     // Fast can shorten a direct clip, but still allow a pause for thought.
     if (this.tier && !this.localVoice) this.speech.pauseBlocks = 45;
     this.selected?.(model.id, models);
+    // The conversation keeps the words it starts with.
+    this.scale ??= await this.scaleOf?.(model.id);
+    if (this.closed) throw Error("Cancelled");
     const tool = desktopTool(this);
     const thread = {
       model: model.id,

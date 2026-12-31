@@ -174,6 +174,11 @@ class ChatCompletions {
         !audio &&
         this.history.at(-1)?.content !== interrupted &&
         conversation(text, this.history, this.preferences);
+      if (!dialogue && this.scaleOf && !this.scale) {
+        const scale = await this.scaleOf(this.model);
+        if (turn.signal.aborted) return;
+        this.scale = scale;
+      }
       const messages = dialogue || [
         {
           role: "system",
