@@ -47,11 +47,11 @@ Nothing is asked for, installed or sent on this screen.
 
 ### 3. Choose your AI
 
-Four ways in. All of them end with a model already chosen. People can press back and pick another at any time without losing the first one.
+Five ways in. All of them end with a model already chosen. People can press back and pick another at any time without losing the first one.
 
 | Person | Opensky | Screen |
 | --- | --- | --- |
-| Arrives | One large choice and three smaller ones | `ai`, `win-ai` |
+| Arrives | One large choice and four smaller ones | `ai`, `win-ai` |
 
 **ChatGPT**
 
@@ -61,6 +61,14 @@ Four ways in. All of them end with a model already chosen. People can press back
 | Approves in the browser | Comes back to the front, picks the best model on their plan and waits | `chatgpt-done` |
 | Presses **Use ChatGPT** | Connects the chosen model and continues setup or returns to Settings | `chatgpt-done` |
 | Closes the browser tab or presses Cancel | Says nothing changed. **Try again** or **Choose another way** | `off-signin` |
+
+**Claude Code**
+
+| Person | Opensky | Screen |
+| --- | --- | --- |
+| Chooses it | Says that it uses the Claude sign-in on this computer and counts toward that plan. Nothing changes yet | `claude` |
+| Presses **Use Claude Code** | Asks Claude Code whether somebody is signed in, then connects and continues setup or returns to Settings | `claude` |
+| Hasn’t installed it or isn’t signed in | Says what to run. Nothing has changed. **Try again** or **Choose another way** | `claude-off` |
 
 **On this computer**
 
@@ -245,7 +253,7 @@ Settings opens inside the bar, one page at a time. The × on every page closes i
 | --- | --- | --- |
 | Settings | Eight rows, each with its current value | `settings`, `win-settings` |
 | Your AI | The account, the model, speed on ChatGPT plans, live conversation where it exists. On a local server, **More models** lists and searches without loading any model. Switching checks only the new choice and keeps the previous model on failure. If the chosen model missed the drawn picture, its row says that it often clicks in the wrong place | `settings-ai`, `settings-ai-google`, `settings-ai-aim` |
-| Switch AI | Offers the four setup options. Back on any of them shows all four, and **Keep** there closes setup. If an OpenRouter environment key is available, choosing its row checks the key before switching. The old AI stays connected until the new one works | `settings-switch` |
+| Switch AI | Offers the five setup options. Back on any of them shows all five, and **Keep** there closes setup. If an OpenRouter environment key is available, choosing its row checks the key before switching. The old AI stays connected until the new one works | `settings-switch` |
 | Voice | On or off, language, listen when opened, start with “Hey Opensky” (`settings-wake`). With ChatGPT, whether speech becomes text on this computer. If that’s off and the model can’t hear, the page says so and offers another model. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-deaf`, `settings-voice-google` |
 | Language | Automatic, recent ones, search | `settings-language` |
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |

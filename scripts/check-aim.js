@@ -2,12 +2,13 @@
 // keypad in each corner of two common screens and is asked to click one key.
 // The keypad lives in a hidden window. Nothing reads the real desktop, nothing is
 // clicked, and only pictures of the keypad and these requests are sent.
-// npm run test:aim -- [chatgpt | openai | google | openrouter | vercel | custom]
+// npm run test:aim -- [chatgpt | claude | openai | google | openrouter | vercel | custom]
 const { app, BrowserWindow, nativeImage } = require("electron");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { Subscription } = require("../app/codex");
+const { ClaudeCode } = require("../app/claude");
 const { OpenAI, Google } = require("../app/openai");
 const { OpenRouterText } = require("../app/openrouter");
 const { Vercel, CustomGateway } = require("../app/vercel");
@@ -18,6 +19,7 @@ const { modelScale } = require("./model-scale");
 
 const services = {
   chatgpt: [Subscription],
+  claude: [ClaudeCode],
   openai: [OpenAI, "OPENAI_API_KEY"],
   google: [Google, "GEMINI_API_KEY"],
   openrouter: [OpenRouterText, "OPENROUTER_API_KEY"],

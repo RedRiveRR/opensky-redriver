@@ -223,6 +223,46 @@ test("viewing a ready ChatGPT step leaves the current AI until Use ChatGPT", asy
   assert.deepEqual(page.sent, [["step", "chatgpt"], ["close"]]);
 });
 
+test("Claude Code replaces the current AI only after Use Claude Code, and can be tried again", async () => {
+  const calls = [];
+  const prefs = {
+    platform: "win32",
+    onboarded: true,
+    provider: "here",
+    models: { claude: "claude-haiku-5-5" },
+  };
+  let answer = Promise.withResolvers();
+  const page = renderSetup(prefs, async (name, choice) => {
+    if (name !== "connect") return new Promise(() => {});
+    calls.push({ ...choice });
+    return answer.promise;
+  });
+  Object.assign(page, require("../app/ai"), { line() {} });
+  page.emit("go", "claude");
+  await new Promise(setImmediate);
+  assert.deepEqual(calls, [], "looking at the page changes nothing");
+  assert.equal(page.button.textContent, "Use Claude Code");
+  const first = page.button.onclick();
+  // Signing in again doesn't change the model somebody chose.
+  const choice = { connection: "claude", model: "claude-haiku-5-5" };
+  assert.deepEqual(calls, [choice]);
+  await page.button.onclick();
+  assert.equal(calls.length, 1, "a second press doesn't ask twice");
+  answer.reject(Error("Sign in to Claude Code. Run claude auth login."));
+  await first;
+  assert.equal(page.heading, "Claude Code isn’t connected yet");
+  assert.equal(page.button.textContent, "Try again");
+  assert.equal(page.link.textContent, "Choose another way");
+  page.button.onclick();
+  assert.equal(page.button.textContent, "Use Claude Code");
+  answer = Promise.withResolvers();
+  const second = page.button.onclick();
+  answer.resolve({ ...prefs, provider: "claude" });
+  await second;
+  assert.deepEqual(calls, [choice, choice]);
+  assert.deepEqual(page.sent.at(-1), ["close"]);
+});
+
 test("leaving ChatGPT before readiness cannot change the current AI", async () => {
   const pending = Promise.withResolvers();
   const calls = [];

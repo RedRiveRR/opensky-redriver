@@ -1351,10 +1351,8 @@ handle("connect", async (choice) => {
     address === undefined &&
     localServer(next.customBaseUrl) &&
     model !== config.models?.custom;
-  if (connection === "claude" && !(await claudeSignedIn().catch(() => false)))
-    throw Error(tr("Sign in to Claude Code. Run claude auth login."));
-  if (request !== connectionRequest) return null;
   if (
+    connection === "claude" ||
     checkModel ||
     checkLocal ||
     (slots[connection] && connection !== "custom" && (key || !same))
@@ -1366,7 +1364,10 @@ handle("connect", async (choice) => {
       request === connectionRequest &&
       (!key || (!keyWindow?.isDestroyed() && revision === keyRevision));
     try {
-      if (checkModel) {
+      if (connection === "claude") {
+        if (!(await claudeSignedIn()))
+          throw Error("Sign in to Claude Code. Run claude auth login.");
+      } else if (checkModel) {
         const available = await account(false);
         if (!available.some((m) => m.id === model))
           throw Error(

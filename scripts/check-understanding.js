@@ -1,14 +1,17 @@
 // Opt-in. Does Opensky do what somebody asked for? It gives the AI connected
-// through Codex a task in a small stand-in app and checks what happened there.
-// The app lives in a hidden window. Nothing reads or controls the real desktop,
-// and only pictures of the stand-in and the requests in this folder are sent.
-// npm run test:understanding -- [task …]
+// through Codex or Claude Code a task in a small stand-in app and checks what
+// happened there. The app lives in a hidden window. Nothing reads or controls
+// the real desktop, and only pictures of the stand-in and the requests in this
+// folder are sent.
+// npm run test:understanding -- [claude] [task …]
 const { app, BrowserWindow, nativeImage } = require("electron");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { Subscription } = require("../app/codex");
+const { ClaudeCode } = require("../app/claude");
+const { defaults } = require("../app/providers");
 const LocalVision = require("../app/local-vision");
 const { OnDevice, model } = require("../app/on-device");
 const { upToNextLook } = require("../app/controls/guard");
@@ -29,8 +32,11 @@ const [programs, folder] = [
 ];
 const device = programs && new OnDevice({ programs, folder });
 const deadline = 90000;
+const [provider, Client] = process.argv.includes("claude")
+  ? ["claude", ClaudeCode]
+  : ["chatgpt", Subscription];
 // One measurement for all tasks. The private AI always counts 0 to 1000.
-const scale = modelScale(Subscription, null, { provider: "chatgpt" });
+const scale = modelScale(Client, null, { provider });
 const codes = {
   enter: ["Enter", 13, "\r"],
   tab: ["Tab", 9],
@@ -132,9 +138,9 @@ async function attempt(win, task) {
   let epoch = 0;
   let turn;
   const started = performance.now();
-  const client = new (device ? LocalVision : Subscription)(null, {
-    provider: device ? "here" : "chatgpt",
-    model: device ? model.id : process.env.OPENSKY_MODEL,
+  const client = new (device ? LocalVision : Client)(null, {
+    provider: device ? "here" : provider,
+    model: device ? model.id : process.env.OPENSKY_MODEL || defaults[provider],
     ...(device ? {} : scale.options),
     server: () => device.start(),
     language: "auto",
@@ -226,7 +232,9 @@ const brief = ({ action, x, y, text, dy, effect }) =>
 const middle = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
 
 async function main() {
-  const wanted = process.argv.slice(2).filter((name) => /^[a-z-]+$/.test(name));
+  const wanted = process.argv
+    .slice(2)
+    .filter((name) => /^[a-z-]+$/.test(name) && name !== "claude");
   const chosen = tasks.filter(
     ({ id }) => !wanted.length || wanted.includes(id),
   );

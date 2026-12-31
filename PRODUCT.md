@@ -171,7 +171,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | Welcome | Shows three sample requests. Nothing is asked for, installed or sent |
 | Microphone | One button. A Mac asks for permission. Windows doesn’t, but if its switch is off, setup says so, opens it and goes on by itself once it’s on |
 | Try your voice | You say “Scroll down” and a list scrolls |
-| Your AI | [Four ways in](#your-ai), or **Decide later** |
+| Your AI | [Five ways in](#your-ai), or **Decide later** |
 | Permissions | [On a Mac and on Linux](#permissions). Windows doesn’t need this step |
 | Shortcut | You learn it by pressing it. If all the usual shortcuts are taken, this step and the Ready screen tell you where to open Opensky. Use the menu bar on a Mac or the tray on Windows and Linux |
 | Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Opensky can do things, show you things and ask first |
@@ -228,11 +228,12 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 
 ## Your AI
 
-Opensky doesn’t have an AI of its own. You choose one, and you can change it whenever you like. There are four ways in, and each one ends with a model already picked.
+Opensky doesn’t have an AI of its own. You choose one, and you can change it whenever you like. There are five ways in, and each one ends with a model already picked.
 
 | Way in | What it means | What it costs |
 | --- | --- | --- |
 | **Use ChatGPT** | Sign in with the account you have. Best for most people | Counts toward your plan |
+| **Use Claude Code** | Uses the Claude sign-in of the Claude Code you installed | Counts toward your Claude plan |
 | **Keep it on this Mac** or **this PC** | A model called Qwen3-VL 2B runs on your computer. Nothing you say or show leaves it. Mac and Windows | Free, after one 1.9 GB download. Needs about 8 GB of memory and 3 GB of space |
 | **Use an API key** | Paste a key. Opensky recognizes whose it is | You pay that company |
 | **Connect your own server** | Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API | Up to you |
@@ -281,13 +282,13 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 | **AI-13** | If the private AI needs more than 30 seconds for a picture of your screen, it gets smaller ones until you restart Opensky. That takes less than half the time, but small print is harder for it to read. |
 | **AI-14** | Downloads and online services use the proxy that’s set on your computer, as your browser does. That includes programs such as V2Ray in “system proxy” mode. Opensky notices when you turn them on or off. A server on this computer is always reached directly, and so is one on your network without a secure connection. |
 | **AI-15** | Some models give a place in pixels of the picture and others from 0 to 1000 across it, whatever they are told. So before a model gets its first picture of your screen, Opensky shows it a drawn one with four colored squares and sees where it points. That’s one or two small requests to the AI you chose, after you ask for something and never before. Opensky keeps the answer for 30 days, for that model at that service. If it takes longer than 20 seconds, your request goes on and the answer counts from the next connection. If a model misses the squares both ways, **Settings → Your AI** says under its name that it often clicks in the wrong place, and Opensky measures it again after a day. Live conversations, the private AI, Ollama and MonstarX Studio always use 0 to 1000. A place outside the picture is refused, never moved to the nearest one inside. |
-| **AI-16** | Claude is reached through the Claude Code that you installed and signed in to. Opensky doesn’t sign you in, read its credentials or download it. It starts with no tools of its own, so it can only answer or propose steps, which Opensky checks like any other model’s. Each step starts the program again, so it is slower than a direct connection. |
+| **AI-16** | Claude is reached through the Claude Code that you installed and signed in to. Opensky doesn’t sign you in, read its credentials or download it. Nothing changes until you press **Use Claude Code** and it says that you’re signed in. It starts with no tools of its own, so it can only answer or propose steps, which Opensky checks like any other model’s. Each step starts the program again, so it is slower than a direct connection. |
 
 ### Screens
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="design/screens/ai.jpg" width="280" alt="Four ways"><br>Four ways<br><code>ai</code></td>
+<td align="center" width="33%"><img src="design/screens/ai.jpg" width="280" alt="Five ways"><br>Five ways<br><code>ai</code></td>
 <td align="center" width="33%"><img src="design/screens/chatgpt.jpg" width="280" alt="ChatGPT: sign in"><br>ChatGPT: sign in<br><code>chatgpt</code></td>
 <td align="center" width="33%"><img src="design/screens/chatgpt-done.jpg" width="280" alt="ChatGPT: ready"><br>ChatGPT: ready<br><code>chatgpt-done</code></td>
 </tr>
@@ -314,6 +315,10 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 <tr>
 <td align="center" width="33%"><img src="design/screens/server-none.jpg" width="280" alt="Your own server: no answer"><br>Your own server: no answer<br><code>server-none</code></td>
 <td align="center" width="33%"><img src="design/screens/win-ai.jpg" width="280" alt="Choose your AI"><br>Choose your AI<br><code>win-ai</code></td>
+<td align="center" width="33%"><img src="design/screens/claude.jpg" width="280" alt="Claude Code"><br>Claude Code<br><code>claude</code></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="design/screens/claude-off.jpg" width="280" alt="Claude Code: not signed in"><br>Claude Code: not signed in<br><code>claude-off</code></td>
 </tr>
 </table>
 
@@ -1343,6 +1348,7 @@ flowchart LR
 | Voice | [audio.js](app/audio.js), [speech.js](app/speech.js), [whisper.js](app/whisper.js), [local-services.js](app/local-services.js) |
 | Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [certificates.js](app/certificates.js), [proxy.js](app/proxy.js), [gateway-url.js](app/gateway-url.js), [calibrate.js](app/calibrate.js), [scale.js](app/scale.js) |
 | ChatGPT | [codex.js](app/codex.js) |
+| Claude Code | [claude.js](app/claude.js) |
 | API keys and your own server | [chat-completions.js](app/chat-completions.js) and [chat-stream.js](app/chat-stream.js) are shared. Then [openai.js](app/openai.js), also for Google without live, [openrouter.js](app/openrouter.js), [vercel.js](app/vercel.js), also for your own server, [deepseek.js](app/deepseek.js), [trustedrouter.js](app/trustedrouter.js) |
 | Live conversations | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [realtime.js](app/realtime.js), [minicpm.js](app/minicpm.js) |
 | Private AI, Ollama and Studio | [local-vision.js](app/local-vision.js) |
@@ -1366,8 +1372,8 @@ flowchart LR
 | [Spoken requests](scripts/spoken-window.js) | The real app with real clicks, keys and pictures of the screen, and a pretend microphone, speech server and AI. Someone speaks, clicks the bar at every moment, moves the mouse, or takes over in another window. The text must land in the right window, or nowhere. With a second display, also requests on that one | Trusted pull requests and pushes to main, on GitHub-hosted Mac, Windows and Linux, and with two pretend displays on Linux |
 | `npm run bench:desktop` and `npm run bench:desktop:window` | [Verify task outcomes](docs/desktop-benchmarks.md) in memory and in a hidden Electron window, counting wrong actions and false pauses | Each desktop CI run |
 | `npm run test:voice` | [How well it hears spoken requests](docs/fast-voice.md) in a quiet and a noisy room, and what interrupts it. Needs the built speech server and a Mac’s voices | Changes to voice |
-| `npm run test:understanding` | [How well a real AI carries out everyday tasks](docs/desktop-benchmarks.md#everyday-tasks-with-a-real-ai) in stand-in apps. Uses your ChatGPT plan | Changes to what the AI is told, run by hand |
-| `npm run test:aim` | [Where a real AI points](docs/desktop-benchmarks.md#where-a-real-ai-points) on a small keypad in each corner of two screens. Clicks nothing. Uses your ChatGPT plan or an API key | Changes to positions or to what the AI is told about them, run by hand |
+| `npm run test:understanding` | [How well a real AI carries out everyday tasks](docs/desktop-benchmarks.md#everyday-tasks-with-a-real-ai) in stand-in apps. Uses your ChatGPT or Claude plan | Changes to what the AI is told, run by hand |
+| `npm run test:aim` | [Where a real AI points](docs/desktop-benchmarks.md#where-a-real-ai-points) on a small keypad in each corner of two screens. Clicks nothing. Uses your ChatGPT or Claude plan, or an API key | Changes to positions or to what the AI is told about them, run by hand |
 | `npm run audit:deps` | Checks the packages we depend on | Changes to packages |
 | `npm run pack` | Builds the app on your computer, as **Opensky Dev** | Changes to packaging |
 

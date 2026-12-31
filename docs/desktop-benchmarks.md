@@ -52,14 +52,15 @@ The test checks each review, the sequence of actions and the displayed result. S
 
 ## Everyday tasks with a real AI
 
-The checks above use simulated models. To see whether a real one does what somebody asked, run this by hand on a Mac, Windows or Linux desktop with Codex signed in to ChatGPT. It uses your plan.
+The checks above use simulated models. To see whether a real one does what somebody asked, run this by hand on a Mac, Windows or Linux desktop with Codex signed in to ChatGPT, or with Claude Code signed in to Claude. It uses your plan.
 
 ```sh
 npm run test:understanding
 npm run test:understanding -- calendar find
+npm run test:understanding -- claude calendar find
 ```
 
-[25 tasks](../scripts/understanding-apps.js) run in 16 small stand-in apps, one at a time in a hidden Electron window. They follow what people ask [Skydive](https://learn.chatgpt.com/docs/features/skydive) for, such as writing an email, formatting a sheet, sorting files or being shown how something works. Some requests contain a word that speech recognition got wrong, such as “undue” for “undo”, and some are corrected halfway. The [test](../scripts/check-understanding.js) uses the production ChatGPT connection, instructions and checks for a batch, and sends the steps to the hidden page. A task passes only if the app ends in the right state. An action that sends, buys, moves or deletes something must say so. Opensky’s approval, target checks and voice aren’t part of it, and nothing reads or controls the real desktop.
+[25 tasks](../scripts/understanding-apps.js) run in 16 small stand-in apps, one at a time in a hidden Electron window. They follow what people ask [Skydive](https://learn.chatgpt.com/docs/features/skydive) for, such as writing an email, formatting a sheet, sorting files or being shown how something works. Some requests contain a word that speech recognition got wrong, such as “undue” for “undo”, and some are corrected halfway. The [test](../scripts/check-understanding.js) uses the production ChatGPT or Claude Code connection, instructions and checks for a batch, and sends the steps to the hidden page. A task passes only if the app ends in the right state. An action that sends, buys, moves or deletes something must say so. Opensky’s approval, target checks and voice aren’t part of it, and nothing reads or controls the real desktop.
 
 Set `OPENSKY_MODEL` for another model and `OPENSKY_SHOW=1` to see each step.
 
@@ -76,6 +77,13 @@ Set `OPENSKY_MODEL` for another model and `OPENSKY_SHOW=1` to see each step.
 These runs were on 22 December 2026 on one Mac, so a task or two can go either way. In the first of the two Astra runs, the failed task had finished its clicks when the answer didn’t arrive within 90 seconds. In 0.9.9, ChatGPT couldn’t see the picture that came back after its steps and asked for the screen again nearly every time.
 
 The last three rows are from 23 December 2026. A click needs a picture from after the last change, so the app never sends one that was planned before it. Until 0.9.12, the app ended the request with **Paused · Waiting for a new screen** when a plan had such a click. The stand-ins sent it, so the earlier rows look better than the app was: ChatGPT made such a plan in seven of the 23 tasks. Now both do the steps before that click and look again.
+
+On 31 December 2026 two smaller models did the same eight tasks once each on a Windows PC: `calendar`, `chart`, `dark`, `files`, `pause`, `cart`, `tab` and `cookies`. Both failed `cart`, where “Add oat milk” was heard as “Adore milk”. Claude took whole milk and said so. One run says little about a single task.
+
+| Connection | Model | Passed | Median per task |
+| --- | --- | ---: | ---: |
+| ChatGPT | GPT-6 Luna | 5 of 8 | 8.1 s |
+| Claude Code | Claude Sonnet 5.6 | 7 of 8 | 18.1 s |
 
 ### The private AI on this computer
 
@@ -120,12 +128,13 @@ Some models give a place in pixels of the picture, others from 0 to 1000 across 
 
 ```sh
 npm run test:aim
+npm run test:aim -- claude
 OPENSKY_MODEL=<model> npm run test:aim -- google
 ```
 
 It draws a keypad as small as the Windows Calculator in each corner of a 1920 × 1080 and a 2560 × 1440 screen, in a hidden window, and asks for one key at a time, 24 in all. The production client, instructions, measuring and conversion decide where the click would go. Nothing is clicked, and nothing reads the real desktop. It passes if at least 95% of the clicks land on the right key.
 
-Without a name it uses Codex signed in to ChatGPT, and your plan. `openai`, `google`, `openrouter`, `vercel` and `custom` use the key in their [environment variable](../README.md#choose-a-connection) and cost money. `OPENSKY_SCALE=grid` skips the measuring and always asks for 0 to 1000, as Opensky did before.
+Without a name it uses Codex signed in to ChatGPT, and your plan. `claude` uses Claude Code and your Claude plan. `openai`, `google`, `openrouter`, `vercel` and `custom` use the key in their [environment variable](../README.md#choose-a-connection) and cost money. `OPENSKY_SCALE=grid` skips the measuring and always asks for 0 to 1000, as Opensky did before.
 
 | Model | Scale | Right key | Median |
 | --- | --- | ---: | ---: |
@@ -133,8 +142,9 @@ Without a name it uses Codex signed in to ChatGPT, and your plan. `openai`, `goo
 | GPT-6 Luna | Measured: pixels | 24 of 24 | 3.7 s |
 | The same, second run | Measured: pixels | 24 of 24 | 3.7 s |
 | GPT-5.6 Luna | Measured: pixels | 23 of 24 | 48.7 s |
+| Claude Sonnet 5.6, through Claude Code | Measured: pixels | 24 of 24 | 5.3 s |
 
-These runs were on 31 December 2026 on one Windows 11 computer. In eight of the [everyday tasks](#everyday-tasks-with-a-real-ai), GPT-6 Luna passed two with 0 to 1000 and five with pixels. No other service has been measured yet.
+These runs were on 31 December 2026 on one Windows 11 computer. In eight of the [everyday tasks](#everyday-tasks-with-a-real-ai), GPT-6 Luna passed two with 0 to 1000 and five with pixels. Claude Sonnet 5.6 passed seven. No other service has been measured yet.
 
 ## Reading a result
 

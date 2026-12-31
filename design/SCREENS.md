@@ -2,10 +2,10 @@
 
 # Every screen
 
-115 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+117 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
-- [Choose your AI](#choose-your-ai) (16)
+- [Choose your AI](#choose-your-ai) (18)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
 - [The bar](#the-bar) (11)
@@ -69,11 +69,11 @@
 
 ## Choose your AI
 
-### Four ways
+### Five ways
 
-`ai` · One recommendation, three alternatives.
+`ai` · One recommendation, four alternatives.
 
-<img src="screens/ai.jpg" width="500" alt="Four ways" />
+<img src="screens/ai.jpg" width="500" alt="Five ways" />
 
 ### ChatGPT: sign in
 
@@ -86,6 +86,18 @@
 `chatgpt-done` · The model is chosen, and waits for confirmation.
 
 <img src="screens/chatgpt-done.jpg" width="500" alt="ChatGPT: ready" />
+
+### Claude Code
+
+`claude` · Says whose plan it uses, and waits for confirmation.
+
+<img src="screens/claude.jpg" width="500" alt="Claude Code" />
+
+### Claude Code: not signed in
+
+`claude-off` · Says what to do, and nothing has changed.
+
+<img src="screens/claude-off.jpg" width="500" alt="Claude Code: not signed in" />
 
 ### On this computer
 
@@ -401,7 +413,7 @@
 
 ### Switch AI
 
-`settings-switch` · The same four ways as setup.
+`settings-switch` · The same five ways as setup.
 
 <img src="screens/settings-switch.jpg" width="500" alt="Switch AI" />
 

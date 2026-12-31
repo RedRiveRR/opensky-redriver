@@ -412,17 +412,40 @@ const screens = {
       ),
     );
   },
-  async claude() {
+  claude() {
     const sign = line(
-      "go",
+      trouble ? "no" : "",
       tr("Sign in"),
-      tr("Uses the Claude sign-in on this computer."),
+      tr(trouble || "Uses the Claude sign-in on this computer."),
     );
-    const next = primary(tr("Continue"), after, { disabled: true });
+    const next = trouble
+      ? primary(tr("Try again"), () => go("claude"))
+      : primary(tr("Use Claude Code"), async () => {
+          if (next.disabled) return;
+          next.disabled = true;
+          next.textContent = tr("Checking…");
+          const mine = token;
+          try {
+            const saved = await sky.invoke("connect", {
+              connection: "claude",
+              // Signing in again doesn't change the model somebody chose.
+              model: prefs.models?.claude || claudeModels[0].id,
+            });
+            if (mine !== token || !saved) return;
+            prefs = saved;
+            after();
+          } catch (error) {
+            if (mine === token) go("claude", reason(error));
+          }
+        });
     show(
       copy(
-        tr("Connecting Claude Code"),
-        tr("Requests count toward your Claude plan."),
+        tr(trouble ? "Claude Code isn’t connected yet" : "Use Claude Code"),
+        tr(
+          trouble
+            ? "Nothing has changed. You can try again or choose another way."
+            : "Requests count toward your Claude plan.",
+        ),
         true,
       ),
       h(".card.in.d2", null, sign),
@@ -431,21 +454,6 @@ const screens = {
         next,
       ),
     );
-    const mine = token;
-    try {
-      const connected = await sky.invoke("connect", {
-        connection: "claude",
-        model: claudeModels[0].id,
-      });
-      if (mine !== token) return;
-      prefs = connected;
-      sign.state("ok", tr("Signed in"));
-      next.disabled = false;
-      next.focus();
-    } catch (error) {
-      if (mine !== token) return;
-      sign.state("no", reason(error));
-    }
   },
   async chatgpt() {
     if (trouble) {

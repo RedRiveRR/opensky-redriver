@@ -282,6 +282,47 @@ test("Settings hears at once that a model misses, also when ChatGPT picked it", 
   assert.equal(settings().weak, false);
 });
 
+test("Claude Code needs its own sign-in, and settings changed meanwhile stay", async () => {
+  const asked = [];
+  const { invoke, writes, settings } = session(
+    { provider: "here", models: { here: "qwen3-vl-2b" } },
+    {},
+    undefined,
+    {
+      "./claude": {
+        ClaudeCode: class {},
+        signedIn() {
+          const answer = Promise.withResolvers();
+          asked.push(answer);
+          return answer.promise;
+        },
+      },
+    },
+  );
+  const choice = { connection: "claude", model: "claude-sonnet-5-6" };
+  for (const refuse of [
+    ({ resolve }) => resolve(false),
+    ({ reject }) => reject(Error("Install Claude Code, then sign in.")),
+  ]) {
+    const refused = invoke("connect", choice);
+    refuse(asked.at(-1));
+    await assert.rejects(refused, /Claude Code/);
+    assert.equal(settings().provider, "here");
+  }
+  assert.deepEqual(writes, []);
+  const pending = invoke("connect", choice);
+  await invoke("set", "slow", true);
+  asked.at(-1).resolve(true);
+  assert.equal((await pending).provider, "claude");
+  assert.equal(writes.at(-1).slow, true);
+  // Only the latest choice counts.
+  const late = invoke("connect", choice);
+  await invoke("connect", { connection: "here", model: "qwen3-vl-2b" });
+  asked.at(-1).resolve(true);
+  assert.equal(await late, null);
+  assert.equal(settings().provider, "here");
+});
+
 test("a model that an old Codex doesn't know says how to get it", async () => {
   const { invoke, writes, catalogs, codex } = session({
     models: { chatgpt: "gpt-5.5" },

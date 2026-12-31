@@ -4,7 +4,15 @@ const korean = {
   "Uses the Claude sign-in on this computer.":
     "이 컴퓨터의 Claude 로그인을 사용합니다.",
   "Use Claude Code": "Claude Code 사용",
-  "Connecting Claude Code": "Claude Code 연결 중",
+  "Claude Code isn’t connected yet": "Claude Code가 아직 연결되지 않았습니다",
+  "Install Claude Code, then run claude auth login.":
+    "Claude Code를 설치한 다음 claude auth login을 실행하세요.",
+  "Claude Code stopped without an answer.":
+    "Claude Code가 답변 없이 중단되었습니다.",
+  "Claude Code usage limit reached. Try again later.":
+    "Claude Code 사용 한도에 도달했습니다. 나중에 다시 시도하세요.",
+  "Claude Code request failed. Check the model in Settings.":
+    "Claude Code 요청에 실패했습니다. 설정에서 모델을 확인하세요.",
   "Requests count toward your Claude plan.":
     "요청은 Claude 요금제 사용량에 포함됩니다.",
   "Paused · Open the app in Wayland mode to type.":
@@ -1140,7 +1148,14 @@ const simplifiedChinese = {
     "请登录 Claude Code。运行 claude auth login。",
   "Uses the Claude sign-in on this computer.": "使用此电脑上的 Claude 登录。",
   "Use Claude Code": "使用 Claude Code",
-  "Connecting Claude Code": "正在连接 Claude Code",
+  "Claude Code isn’t connected yet": "Claude Code 尚未连接",
+  "Install Claude Code, then run claude auth login.":
+    "请安装 Claude Code，然后运行 claude auth login。",
+  "Claude Code stopped without an answer.": "Claude Code 未作回答就停止了。",
+  "Claude Code usage limit reached. Try again later.":
+    "已达到 Claude Code 用量上限。请稍后重试。",
+  "Claude Code request failed. Check the model in Settings.":
+    "Claude Code 请求失败。请在设置中检查模型。",
   "Requests count toward your Claude plan.": "请求会计入你的 Claude 套餐用量。",
   "Paused · Open the app in Wayland mode to type.":
     "已暂停 · 请以 Wayland 模式打开应用以便输入。",
@@ -2225,7 +2240,14 @@ const traditionalChinese = {
     "請登入 Claude Code。執行 claude auth login。",
   "Uses the Claude sign-in on this computer.": "使用此電腦上的 Claude 登入。",
   "Use Claude Code": "使用 Claude Code",
-  "Connecting Claude Code": "正在連接 Claude Code",
+  "Claude Code isn’t connected yet": "Claude Code 尚未連接",
+  "Install Claude Code, then run claude auth login.":
+    "請安裝 Claude Code，然後執行 claude auth login。",
+  "Claude Code stopped without an answer.": "Claude Code 未作回答就停止了。",
+  "Claude Code usage limit reached. Try again later.":
+    "已達到 Claude Code 用量上限。請稍後再試。",
+  "Claude Code request failed. Check the model in Settings.":
+    "Claude Code 要求失敗。請在設定中檢查模型。",
   "Requests count toward your Claude plan.": "要求會計入你的 Claude 方案用量。",
   "Paused · Open the app in Wayland mode to type.":
     "已暫停 · 請以 Wayland 模式開啟應用程式以便輸入。",

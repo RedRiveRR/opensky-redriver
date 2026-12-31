@@ -2026,12 +2026,13 @@
         border-radius: var(--radius-control);
       }
 
-      /* four ways, keys, servers */
+      /* five ways, keys, servers */
       .ways {
-        grid-template-rows: repeat(3, 1fr);
+        gap: 10px 12px;
+        grid-template-rows: repeat(4, 1fr);
       }
       .way.big {
-        grid-row: 1/4;
+        grid-row: 1/5;
       }
       .way:not(.big) {
         flex-direction: row;
@@ -3412,7 +3413,7 @@
         },
         ai() {
           view(
-            `${copy("Choose your AI", "It reads your screen and works out the steps. You can switch any time.", "top")}<div class="ways in d2"><button class="way big" data-a="chatgpt"><span class="rec">Best for most people</span>${I.chat}<strong>Use ChatGPT</strong><p>Sign in with the account you have. Requests count toward your plan.</p></button><button class="way glass" data-a="local">${I.lock}<span><strong>Keep it on ${here()}</strong><p>Private and free. One 1.9 GB download.</p></span></button><button class="way glass" data-a="key">${I.key}<span><strong>Use an API key</strong><p>OpenAI, Google, OpenRouter, Vercel and more.</p></span></button><button class="way glass" data-a="server">${I.net}<span><strong>Connect your own server</strong><p>On your network or online, if it’s OpenAI compatible.</p></span></button></div>${foot("")}`,
+            `${copy("Choose your AI", "It reads your screen and works out the steps. You can switch any time.", "top")}<div class="ways in d2"><button class="way big" data-a="chatgpt"><span class="rec">Best for most people</span>${I.chat}<strong>Use ChatGPT</strong><p>Sign in with the account you have. Requests count toward your plan.</p></button><button class="way glass" data-a="claude">${I.chat}<span><strong>Use Claude Code</strong><p>Uses the Claude sign-in on ${here()}.</p></span></button><button class="way glass" data-a="local">${I.lock}<span><strong>Keep it on ${here()}</strong><p>Private and free. One 1.9 GB download.</p></span></button><button class="way glass" data-a="key">${I.key}<span><strong>Use an API key</strong><p>OpenAI, Google, OpenRouter, Vercel and more.</p></span></button><button class="way glass" data-a="server">${I.net}<span><strong>Connect your own server</strong><p>On your network or online, if it’s OpenAI compatible.</p></span></button></div>${foot("")}`,
           );
         },
         chatgpt() {
@@ -3432,6 +3433,11 @@
             await sleep(600);
             browser();
           });
+        },
+        claude(off) {
+          view(
+            `${off ? copy("Claude Code isn’t connected yet", "Nothing has changed. You can try again or choose another way.", "top") : copy("Use Claude Code", "Requests count toward your Claude plan.", "top")}<div class="card glass in d2"><div class="ln"><span class="st ${off ? "no" : ""}"></span><div>Sign in<small>${off ? "Sign in to Claude Code. Run claude auth login." : `Uses the Claude sign-in on ${here()}.`}</small></div></div></div>${foot(`<button class="link" data-a="back">Choose another way</button><button class="btn pri" id="nx" data-a="${off ? "claude" : "next"}">${off ? "Try again" : "Use Claude Code"}</button>`)}`,
+          );
         },
         async signed() {
           $("#over").innerHTML = "";
@@ -4308,7 +4314,7 @@
         switch() {
           return page(
             "Switch AI",
-            `${link("ChatGPT", "Uses the plan you already have", "", 'data-go="chatgpt"')}${link("On " + here(), "Private and free. One 1.9 GB download.", "", 'data-go="local"')}${S.ai !== "OpenRouter" ? link("OpenRouter", "Key from OPENROUTER_API_KEY", "", 'data-a="useRouter"') : ""}${link("API key", "OpenAI, Google, OpenRouter, Vercel and more", "", 'data-go="key"')}${link("Your own server", "On your network or online", "", 'data-go="server"')}<p class="tip">Your current AI stays connected until the new one works.</p>`,
+            `${link("ChatGPT", "Uses the plan you already have", "", 'data-go="chatgpt"')}${link("Claude Code", `Uses the Claude sign-in on ${here()}`, "", 'data-go="claude"')}${link("On " + here(), "Private and free. One 1.9 GB download.", "", 'data-go="local"')}${S.ai !== "OpenRouter" ? link("OpenRouter", "Key from OPENROUTER_API_KEY", "", 'data-a="useRouter"') : ""}${link("API key", "OpenAI, Google, OpenRouter, Vercel and more", "", 'data-go="key"')}${link("Your own server", "On your network or online", "", 'data-go="server"')}<p class="tip">Your current AI stays connected until the new one works.</p>`,
             "ai",
           );
         },
@@ -5044,6 +5050,10 @@
           S.sv = 1;
           V.chatgpt();
         },
+        claude() {
+          S.sv = 1;
+          V.claude();
+        },
         signed: () => go(V.signed),
         local() {
           S.sv = 1;
@@ -5456,8 +5466,8 @@
           [
             [
               "ai",
-              "Four ways",
-              "One recommendation, three alternatives.",
+              "Five ways",
+              "One recommendation, four alternatives.",
               () => at("ai"),
             ],
             [
@@ -5480,6 +5490,25 @@
                 await until(".browser");
                 press("[data-a=signed]");
                 await until(() => !$("#nx").disabled);
+              },
+            ],
+            [
+              "claude",
+              "Claude Code",
+              "Says whose plan it uses, and waits for confirmation.",
+              () => {
+                at("ai");
+                A.claude();
+              },
+            ],
+            [
+              "claude-off",
+              "Claude Code: not signed in",
+              "Says what to do, and nothing has changed.",
+              () => {
+                at("ai");
+                A.claude();
+                V.claude(true);
               },
             ],
             [
@@ -5935,7 +5964,7 @@
             [
               "settings-switch",
               "Switch AI",
-              "The same four ways as setup.",
+              "The same five ways as setup.",
               () => sett("switch"),
             ],
             [
@@ -6413,7 +6442,7 @@
           document.documentElement.classList.remove("fast");
         }
         if (
-          /^(chatgpt|local|key|server|off-signin|off-mic-settings|voice-)/.test(
+          /^(chatgpt|claude|local|key|server|off-signin|off-mic-settings|voice-)/.test(
             id,
           )
         )

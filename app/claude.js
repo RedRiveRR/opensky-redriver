@@ -64,10 +64,12 @@ function run(args, { input = "", signal } = {}) {
 }
 
 async function signedIn() {
-  const { output } = await run(["auth", "status"], {
-    signal: AbortSignal.timeout(15000),
-  });
+  // Without the program, this says how to get it.
+  program();
   try {
+    const { output } = await run(["auth", "status"], {
+      signal: AbortSignal.timeout(15000),
+    });
     return JSON.parse(output).loggedIn === true;
   } catch {
     return false;
@@ -212,8 +214,8 @@ class ClaudeCode extends WhisperGateway {
       url === endpoint ? request(init) : fallback(url, init),
     );
   }
-  payload(messages, dialogue) {
-    const { name, description, parameters } = desktopTool(this);
+  payload(messages, dialogue, schema = desktopTool(this)) {
+    const { name, description, parameters } = schema;
     return {
       model: this.model,
       messages,

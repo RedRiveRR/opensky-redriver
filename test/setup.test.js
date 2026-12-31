@@ -1027,6 +1027,24 @@ test("every problem names a way forward", () => {
       "setup:chatgpt",
     ],
     ["usage limit reached", "chatgpt", "limit", "setup:ai"],
+    [
+      "Sign in to Claude Code. Run claude auth login.",
+      "claude",
+      "refused",
+      "retry",
+    ],
+    [
+      "Install Claude Code, then run claude auth login.",
+      "claude",
+      "refused",
+      "retry",
+    ],
+    [
+      "Claude Code usage limit reached. Try again later.",
+      "claude",
+      "limit",
+      "setup:ai",
+    ],
     ["Check your OpenAI API key.", "openai", "key", "setup:key"],
     // The page for keys only knows the services. This one goes with an address.
     ["Check your Custom gateway API key.", "custom", "key", "setup:server"],

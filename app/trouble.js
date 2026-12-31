@@ -65,6 +65,7 @@ function kind(message, connection) {
     if (/usage limit|rate limit|quota|limit reached/i.test(message))
       return "limit";
   }
+  if (/^(?:Install|Sign in to) Claude Code/.test(message)) return "refused";
   // Its advice names the network too, but the server did answer.
   if (/server certificate/.test(message)) return "other";
   if (/API key|provider key|\bsk-/i.test(message)) {
@@ -167,14 +168,13 @@ function trouble(message, { connection, platform, tr, original = message }) {
       title: own
         ? "Your server reached its limit"
         : "You’ve reached your {service} limit",
-      text:
-        connection === "chatgpt"
-          ? /more credits/.test(original)
-            ? "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work."
-            : "It comes back when your plan resets. Quick commands still work."
-          : own
-            ? "Check your credit there, or try again soon. Quick commands still work."
-            : "Check your credit with {service}, or try again soon. Quick commands still work.",
+      text: ["chatgpt", "claude"].includes(connection)
+        ? /more credits/.test(original)
+          ? "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work."
+          : "It comes back when your plan resets. Quick commands still work."
+        : own
+          ? "Check your credit there, or try again soon. Quick commands still work."
+          : "Check your credit with {service}, or try again soon. Quick commands still work.",
       left: dismiss("OK"),
       right: another,
     },
