@@ -3685,8 +3685,8 @@ function connect() {
       return inPlace(() => runWorkflow(text, true));
     },
     controlRefs: namesShared(),
-    observe: (frame, share = true) =>
-      guard.observe(frame, share && namesShared()),
+    observe: (frame, share = true, size) =>
+      guard.observe(frame, share && namesShared(), { size }),
     bind: (frame) =>
       bindScreen(frame, {
         display: left.pictures.includes(frame) ? left.display : shared(),

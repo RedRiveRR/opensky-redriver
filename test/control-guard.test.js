@@ -93,6 +93,14 @@ test("only named, in-bounds controls are eligible and native identities stay pri
     assert.equal(cleanName(s), "");
   assert.equal(cleanName("  검색  "), "검색");
 });
+test("a model that counts in pixels gets the places of controls in pixels", async () => {
+  const size = { width: 1440, height: 810 };
+  const list = controlMap(view(button), bounds);
+  assert.match(hints(list, undefined, { size }), /"Search",720,405,"c/);
+  const { guard } = setup();
+  assert.match(await guard.observe("a", true, { size }), /"Search",720,405,"c/);
+  assert.match(await guard.observe("b", true), /"Search",500,500,"c/);
+});
 test("sharing is explicit, and changing a custom destination revokes it", () => {
   const prefs = {
     provider: "custom",

@@ -120,7 +120,8 @@ const center = (item) => ({
   x: item.left + item.w / 2,
   y: item.top + item.h / 2,
 });
-function hints(items, refs = new Map(), { buttonsOnly = false } = {}) {
+// With the size of the picture, places are in its pixels.
+function hints(items, refs = new Map(), { buttonsOnly = false, size } = {}) {
   if (!items.length) return "";
   const rows = [];
   const prefix = "c" + randomBytes(6).toString("hex") + "-";
@@ -145,7 +146,10 @@ function hints(items, refs = new Map(), { buttonsOnly = false } = {}) {
       continue;
     const ref = prefix + (rows.length + 1);
     refs.set(ref, item);
-    rows.push([role, name, x, y, ref]);
+    const place = size
+      ? [(p.x * size.width) / 1000, (p.y * size.height) / 1000].map(Math.round)
+      : [x, y];
+    rows.push([role, name, ...place, ref]);
     if (rows.length === 48) break;
   }
   if (!rows.length) return "";

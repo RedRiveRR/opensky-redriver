@@ -595,7 +595,7 @@ class Guard {
   }
   // Start a read only for a command, never for idle live video. Without
   // permission to share labels, model inference starts without waiting for it.
-  async observe(frame, share = false, { named = false } = {}) {
+  async observe(frame, share = false, { named = false, size } = {}) {
     this.capture = null;
     if (!frame) {
       this.observation = null;
@@ -636,7 +636,10 @@ class Guard {
     )
       return "";
     capture.refs = new Map();
-    return hints(controls, capture.refs, { buttonsOnly: this.scope?.active });
+    return hints(controls, capture.refs, {
+      buttonsOnly: this.scope?.active,
+      size,
+    });
   }
   // The connector keeps this closure locally alongside the pending model
   // response. Two identical images are still two separate observations.

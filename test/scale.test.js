@@ -135,8 +135,16 @@ function view(callbacks = {}) {
 }
 
 test("a click in pixels lands on the point the model meant", async () => {
-  const { view: looking, sent } = view({ observe: async () => "Controls" });
+  const observed = [];
+  const { view: looking, sent } = view({
+    observe: async (...args) => {
+      observed.push(args);
+      return "Controls";
+    },
+  });
   const { hint } = await looking.read(() => true);
+  // The places of controls need the same scale.
+  assert.deepEqual(observed, [[screen, true, size]]);
   assert.equal(hint, "The image is 1440 × 810 pixels.\nControls");
   const { steps } = looking.resolve([click(1152, 162)]);
   await looking.act(steps);
