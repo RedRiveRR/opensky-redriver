@@ -94,7 +94,7 @@ const defaults = {
   custom: "",
   openrouter: "openai/gpt-6.1-terra",
   trustedrouter: "anthropic/claude-haiku-5.5",
-  evren: "qwen3.8-flash-next",
+  evren: "deepseek-v4.1-flash",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
   here: "qwen3-vl-2b",
@@ -106,6 +106,7 @@ const defaults = {
 };
 
 // Keep existing fallback priority so adding another key does not reroute requests.
+// Evren isn’t here. It records requests, so somebody has to choose it.
 function availableKey(config, env = process.env) {
   return [
     "gemini",
@@ -114,7 +115,6 @@ function availableKey(config, env = process.env) {
     "vercel",
     "deepseek",
     "trustedrouter",
-    "evren",
   ].find((id) => env[variables[id]] || config[slots[id]]);
 }
 function modelSettings(config, env = process.env) {

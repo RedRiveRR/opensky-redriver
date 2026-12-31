@@ -30,8 +30,8 @@ test("the list has only the models that see and use tools", async () => {
     assert.equal(options.headers.Authorization, "Bearer " + key);
     return Response.json({
       data: [
+        listed("qwen3.8-flash-next"),
         listed(model),
-        listed("deepseek-v4.1-flash"),
         listed("text-only", { vision: false }),
         listed("no-tools", { tools: false }),
         listed("scanner", {}, { task: "ocr" }),
@@ -41,7 +41,7 @@ test("the list has only the models that see and use tools", async () => {
       ],
     });
   });
-  assert.deepEqual(list, [{ id: "deepseek-v4.1-flash" }, { id: model }]);
+  assert.deepEqual(list, [{ id: model }, { id: "qwen3.8-flash-next" }]);
   assert.deepEqual(await evrenModels("", assert.fail), []);
   for (const answer of [
     new Response(null, { status: 503 }),
@@ -77,13 +77,12 @@ test("Evren keeps a key of its own, and no other service gets one of its keys", 
   assert.equal(readKey("evren", removed, storage, {}), "");
 });
 
-test("an Evren key on the computer never replaces another service", () => {
+test("Evren is only used after somebody chooses it", () => {
+  // It records requests, so a key set for another program isn’t a yes.
   const env = { EVREN_API_KEY: key };
-  assert.equal(availableKey({}, env), "evren");
-  assert.equal(
-    availableKey({}, { ...env, TRUSTEDROUTER_API_KEY: "synthetic" }),
-    "trustedrouter",
-  );
+  assert.equal(availableKey({}, env), undefined);
+  assert.equal(availableKey({ evrenSecret: "saved" }, {}), undefined);
+  assert.equal(readKey("evren", { provider: "evren" }, storage, env), key);
 });
 
 test("a request to Evren streams, sends the picture and leaves thinking off", async () => {

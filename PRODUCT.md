@@ -250,7 +250,7 @@ On your own server, choosing a model from the list clears any name you typed, ev
 | Vercel AI Gateway | GPT-6.1 Terra | – |
 | DeepSeek | DeepSeek Flash | – |
 | TrustedRouter | Claude Haiku 5.5 | – |
-| Evren | Qwen 3.8 Flash Next | – |
+| Evren | DeepSeek V4.1 Flash | – |
 
 In **More models**, you can search by the name you see, such as “Claude Haiku 5.5”, or by the model ID, such as `anthropic/claude-haiku-5.5`.
 
@@ -268,7 +268,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 
 | Rule | What must stay true |
 | --- | --- |
-| **AI-1** | The AI you have stays connected until the new one works. Back on any way in shows the others, also after a sign-in that didn’t work. From **Switch AI**, it never leads into the first steps of setup. If you set `OPENROUTER_API_KEY` or `EVREN_API_KEY`, **Switch AI** lets you use OpenRouter or Evren without pasting the key. It checks the key only when you choose that row. A key you enter yourself is used even if a variable such as `DEEPSEEK_API_KEY` is set on your computer. A key you saved before that still gives way to the variable. |
+| **AI-1** | The AI you have stays connected until the new one works. Back on any way in shows the others, also after a sign-in that didn’t work. From **Switch AI**, it never leads into the first steps of setup. If you set `OPENROUTER_API_KEY` or `EVREN_API_KEY`, **Switch AI** lets you use OpenRouter or Evren without pasting the key. It checks the key only when you choose that row. The other keys set on your computer can also be the first connection if you haven’t chosen one. Evren can’t, because it records requests. A key you enter yourself is used even if a variable such as `DEEPSEEK_API_KEY` is set on your computer. A key you saved before that still gives way to the variable. |
 | **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. Only the latest choice can replace the current connection, after a successful response (HTTP 2xx). A late check can’t undo a newer choice or changes you made in Settings. |
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
 | **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |

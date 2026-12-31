@@ -89,6 +89,17 @@ On 31 December 2026 four other models did the same eight tasks on a Windows PC: 
 
 With thinking on, one more run each passed three with Qwen and one with DeepSeek, so Opensky leaves it off.
 
+Then I asked for one key at a time in the real Calculator, ten in a row, and three times for 47 × 6:
+
+| Model | Right key | 47 × 6 |
+| --- | ---: | ---: |
+| Claude Sonnet 5.6 | 10 of 10 | 3 of 3 |
+| GPT-6 Luna | 10 of 10 | 0 of 7 |
+| DeepSeek V4.1 Flash | 8 of 10 | 0 of 3 |
+| Qwen 3.8 Flash Next | 3 of 10 | 0 of 3 |
+
+In seven of the ten requests, Qwen said that it had clicked without sending a step. Each request in the hidden window is a new conversation, so that didn’t show there. Opensky suggests DeepSeek on Evren for that reason. With **Share button names** on, DeepSeek chose C first and then stopped, because Calculator already showed 0 and nothing changed.
+
 ### The private AI on this computer
 
 The same tasks can run with the model that Opensky downloads for **Keep it on this Mac** or **this PC**. Point to the folder with `llama-server`, which is `Contents/Resources/llama` in the Mac app and `resources\llama` on Windows, and to an empty folder for the model (1.9 GB). Nothing leaves the computer except that download.

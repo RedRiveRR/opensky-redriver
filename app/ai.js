@@ -145,12 +145,6 @@ const services = [
     models: [
       {
         connection: "evren",
-        id: "qwen3.8-flash-next",
-        name: "Qwen 3.8 Flash Next",
-        detail: "Can miss small buttons.",
-      },
-      {
-        connection: "evren",
         id: "deepseek-v4.1-flash",
         name: "DeepSeek V4.1 Flash",
         detail: "Can miss small buttons.",
