@@ -135,6 +135,12 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+.note {
+  color: var(--color-text-2);
+  line-height: 1.45;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .reply > * + * {
   margin-top: 10px;
 }

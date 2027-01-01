@@ -198,6 +198,57 @@ test("closed ChatCompletions client ignores late audio() frames", async () => {
   assert.equal(requests, 0);
 });
 
+test("while the AI decides on, the bar gets what it said about its last steps", async () => {
+  const call = (id, content, ...list) => ({
+    content,
+    tool_calls: [
+      {
+        id,
+        type: "function",
+        function: {
+          name: "desktop",
+          arguments: JSON.stringify({
+            steps: list.map((step) => ({ effect: "none", ...step })),
+          }),
+        },
+      },
+    ],
+  });
+  const replies = [
+    call("a", " **Calculator** is open,\nnow I press 4. ", {
+      action: "click",
+      x: 125,
+      y: 250,
+    }),
+    call("b", "I type Secret7 into the box", {
+      action: "type",
+      text: "my secret7",
+    }),
+    call("c", "Secret7 is there, going on", { action: "scroll", dy: 300 }),
+    call("d", null, { action: "scroll", dy: -300 }),
+    { content: "All done here." },
+  ];
+  const said = [],
+    answers = [];
+  const client = makeClient(
+    async () => Response.json({ choices: [{ message: replies.shift() }] }),
+    [],
+  );
+  client.act = async () => "Executed";
+  client.status = (text, note) => text === "Thinking…" && said.push(note);
+  client.done = (text) => answers.push(text);
+  await client.ask("Do it");
+  assert.deepEqual(answers, ["All done here."]);
+  // Nothing before the first steps, and never a word that it typed.
+  assert.deepEqual(said, [
+    undefined,
+    "Calculator is open, now I press 4.",
+    undefined,
+    undefined,
+    undefined,
+  ]);
+});
+
 const steps = '{"steps":[{"action":"click","x":125,"y":250}]}';
 
 test("a desktop call written as text gets a local hint and never acts", async () => {

@@ -24,6 +24,7 @@ Resimler tasarım dosyalarından alındı.
 - **Claude Code bağlantısı.** API anahtarı gerekmez. Bilgisayarındaki Claude Code’un oturumunu kullanır ve istekler Claude üyeliğinden düşer. Sen onaylamadan bağlanmaz. Bağlantıyı [asklokesh](https://github.com/saadkamal/opensky/pull/790) yazdı. Onay adımı, hata ekranları ve çeviriler burada eklendi.
 - **Evren bağlantısı.** [Türkiye’nin EVREN platformunu](https://evren.ssyz.org.tr) kendi anahtarınla kullanırsın. Önerilen model DeepSeek V4.1 Flash. `EVREN_API_KEY` tanımlıysa anahtarı yapıştırman gerekmez, ama Opensky sen seçmeden Evren’e geçmez.
 - **Tıklama ölçeğini ölçme.** Bazı modeller yeri piksel olarak, bazıları 0–1000 arası bir sayıyla verir. Opensky bunu her model için bir çizimle ölçer. Bu ölçümde ekranın gönderilmez.
+- **Ara cevaplar.** Claude düşünürken, son adımları için yazdığı kısa cümle çubuğun altında görünür. Opensky’nin yazdığı bir sözcük geçiyorsa cümle gösterilmez.
 - **Iskalayan model uyarısı.** Seçtiğin model düğmeleri sık kaçırıyorsa Ayarlar bunu söyler.
 - **Gerçek yapay zekâyla iki test.** `npm run test:aim` modelin nereye tıklayacağını ölçer, `npm run test:understanding` küçük görevler yaptırır. İkisi de gerçek masaüstüne dokunmaz. Claude ve Evren ile de çalışırlar.
 - **Sürüm adı.** Ayarlar’da sürüm numarasının yanında **RedRiver** yazar.

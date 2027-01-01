@@ -156,7 +156,7 @@ function message(output) {
   if (Array.isArray(steps) && steps.length)
     return {
       role: "assistant",
-      content: null,
+      content: reply || null,
       tool_calls: [
         {
           id: result.uuid,
@@ -177,8 +177,10 @@ async function request({ body, signal }) {
   const system = [
     messages.find(({ role }) => role === "system")?.content,
     tool &&
-      "You have no tools for the desktop. To act, return the actions in steps " +
-        "and nothing in reply. Opensky runs them and sends you a new picture. " +
+      "You have no tools for the desktop. To act, return the actions in steps, " +
+        "and in reply one sentence of at most 12 words in the user's language " +
+        "about what you see and what these steps do. Never quote text you type. " +
+        "Opensky runs the steps and sends you a new picture. " +
         "When the task is done, or to answer, return only reply. " +
         tool.description,
   ]

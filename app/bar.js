@@ -164,7 +164,8 @@ function show(next, text = "") {
   mode = next;
   said = text;
   hint = "";
-  if (!["idle", "listening"].includes(next)) closeSheet();
+  const note = $("sheet").dataset.kind === "thinking";
+  if (note || !["idle", "listening"].includes(next)) closeSheet();
   // A message that is still open has just been read out.
   if (next !== "listening") announce(text);
   else if ($("sheet").dataset.kind !== "notice") announce(tr("Listening"));
@@ -1033,6 +1034,15 @@ sky.on("ui", async (name, data) => {
       if (mode === "waiting" || mode === "recording") break;
       if (voice) waiting = false;
       show("working", data);
+      break;
+    case "thinking":
+      // The AI’s own words about its last steps, until the next thing happens.
+      if (mode === "waiting" || mode === "recording") break;
+      clearTimeout(startErrorTimer);
+      if (voice) waiting = false;
+      show("working", tr("Thinking"));
+      openSheet("thinking", h("p.note", { dir: "auto" }, data));
+      announce(data);
       break;
     case "listening":
       if (voice) show("listening");

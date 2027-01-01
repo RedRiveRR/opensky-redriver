@@ -24,6 +24,7 @@ The pictures come from the design files.
 - **Claude Code connection.** No API key needed. It uses the sign-in of the Claude Code on your computer, and requests count toward your Claude plan. It doesn’t connect until you say so. [asklokesh](https://github.com/saadkamal/opensky/pull/790) wrote the connection. The confirmation, error screens and translations were added here.
 - **Evren connection.** Use [Türkiye’s EVREN platform](https://evren.ssyz.org.tr) with your own key. The suggested model is DeepSeek V4.1 Flash. If `EVREN_API_KEY` is set, you don’t need to paste the key, but Opensky never switches to Evren unless you choose it.
 - **Measuring how a model points.** Some models give a place in pixels, others as a number from 0 to 1000. Opensky measures this for each model with a drawing. Your screen isn’t sent for it.
+- **Answers in between.** While Claude thinks, the short sentence it wrote about its last steps shows below the bar. A sentence with a word that Opensky typed is left out.
 - **A warning about models that miss.** Settings tells you if the model you chose often misses buttons.
 - **Two tests with a real AI.** `npm run test:aim` measures where a model would click, and `npm run test:understanding` gives it small tasks. Neither touches the real desktop. Both also work with Claude and Evren.
 - **The version’s name.** Settings shows **RedRiver** next to the version number.

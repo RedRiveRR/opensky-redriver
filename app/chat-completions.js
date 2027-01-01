@@ -40,6 +40,25 @@ function desktopAsText(content) {
   }
 }
 
+const wordsIn = (text) =>
+  String(text)
+    .toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu) ?? [];
+// What the AI says about its steps, as one short line for the bar. The bar never
+// shows words that Opensky types, so a line with one of them is left out. An
+// ending can follow the word, as in Turkish.
+function noteIn(content, typed) {
+  if (typeof content !== "string" || desktopAsText(content)) return undefined;
+  const note = content
+    .replace(/\*\*|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const quotes = (word) =>
+    typed.some((t) => word === t || (t.length > 2 && word.startsWith(t)));
+  if (!note || wordsIn(note).some(quotes)) return undefined;
+  return note.length > 160 ? note.slice(0, 159).trimEnd() + "…" : note;
+}
+
 // A rejected request can quote the Authorization header, for example when the
 // key contains a line break. Match only known causes. Never show the raw error.
 function requestFailure(error) {
@@ -200,8 +219,10 @@ class ChatCompletions {
       this.unfinished = { text };
       const seen = new Set();
       const view = new View(this);
-      const past = [];
+      const past = [],
+        typed = [];
       let box,
+        note,
         correctionRound,
         acted = false;
       const cannotTell = () => {
@@ -229,7 +250,7 @@ class ChatCompletions {
           ];
           messages.push({ role: "user", content });
         }
-        this.status("Thinking…");
+        this.status("Thinking…", note);
         const requestSignal = AbortSignal.any([
           turn.signal,
           AbortSignal.timeout(90000),
@@ -315,6 +336,9 @@ class ChatCompletions {
           return;
         }
         box = next.box;
+        for (const { action, text } of next.steps ?? [])
+          if (action === "type") typed.push(...wordsIn(text));
+        note = noteIn(message.content, typed);
         const steps = view.forComparison(next.steps ?? []);
         const same = (before) => repeats(before, steps);
         const known = past.filter(same).length;

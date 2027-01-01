@@ -3776,6 +3776,13 @@
               talk = true;
             },
             work: () => dock(bar("work", "Reading your budget", { w: 340 })),
+            thinking: () =>
+              dock(
+                sheet(
+                  bar("work", "Thinking"),
+                  '<span style="color:var(--color-text-2)">The budget is open. I’m adding up what you spent on groceries.</span>',
+                ),
+              ),
             reply: () => {
               $("#over1").insertAdjacentHTML(
                 "beforeend",
@@ -5818,6 +5825,12 @@
               "Working",
               "Says what it is doing, with Stop always there.",
               () => mode("work"),
+            ],
+            [
+              "bar-thinking",
+              "Thinking",
+              "What the AI said about its last steps, while it decides on the next.",
+              () => mode("thinking"),
             ],
             [
               "bar-pointer",

@@ -17,6 +17,13 @@ test("steps become one desktop call, and a reply stays text", () => {
   );
 });
 
+test("what Claude says about its steps comes along with them", () => {
+  const steps = [{ action: "click", x: 1, y: 2, effect: "none" }];
+  const say = (more) => message(result({ structured_output: more })).content;
+  assert.equal(say({ steps, reply: "Opening the menu" }), "Opening the menu");
+  assert.equal(say({ steps }), null);
+});
+
 test("failures say what to do without quoting the program", () => {
   assert.throws(() => message(""), /without an answer/);
   assert.throws(

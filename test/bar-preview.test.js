@@ -713,6 +713,18 @@ test("voice reports a lost track or mismatched PCM without forwarding it", async
   }
 });
 
+test("what the AI said about its steps shows until it does something else", async () => {
+  const { get, text, ui } = loadBar();
+  await ui("thinking", "Calculator is open, now I press 4.");
+  assert.equal(get("words").textContent, "Thinking");
+  assert.equal(get("sheet").hidden, false);
+  assert.equal(get("sheet").dataset.kind, "thinking");
+  assert.match(text("sheet"), /now I press 4/);
+  assert.equal(get("stop").hidden, false);
+  await ui("status", "Looking at your screen");
+  assert.equal(get("sheet").hidden, true);
+});
+
 test("only the current voice startup error reaches the bar after reset", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
   for (const [next, shown] of [

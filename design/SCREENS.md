@@ -2,13 +2,13 @@
 
 # Every screen
 
-119 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+120 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (19)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
-- [The bar](#the-bar) (11)
+- [The bar](#the-bar) (12)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
 - [Settings](#settings) (26)
@@ -272,6 +272,12 @@
 `bar-working` · Says what it is doing, with Stop always there.
 
 <img src="screens/bar-working.jpg" width="500" alt="Working" />
+
+### Thinking
+
+`bar-thinking` · What the AI said about its last steps, while it decides on the next.
+
+<img src="screens/bar-thinking.jpg" width="500" alt="Thinking" />
 
 ### Its own pointer
 

@@ -20,7 +20,7 @@ Every component needs a hover, pressed, focused and disabled state, and works wi
 
 ## Bar
 
-`.bar` · see `bar`, `bar-typing`, `bar-listening`, `bar-working`
+`.bar` · see `bar`, `bar-typing`, `bar-listening`, `bar-working`, `bar-thinking`
 
 Opensky’s home. Everything in daily use grows out of it and returns to it.
 
@@ -42,7 +42,7 @@ Opensky’s home. Everything in daily use grows out of it and returns to it.
 | Idle | “Ask Opensky…” in `text-3` | Microphone |
 | Pointed at or typing | Their words | Settings, microphone |
 | Listening | Voice shape | Stop |
-| Working | What it’s doing, such as “Reading your budget” | Spinner, stop |
+| Working | What it’s doing, such as “Reading your budget”. What the AI said about its last steps opens below as one line in `text-2` (`bar-thinking`) | Spinner, stop |
 | Waiting | “Waiting for you” | Small voice shape, stop |
 | Recording | Red dot, “Recording, 0:04 of 0:10” | Stop |
 | Paused | “Paused. You took over.” | **Carry on** |

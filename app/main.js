@@ -2743,8 +2743,13 @@ const steps = {
   "Checking…": "Checking the result",
   "Connecting to ChatGPT…": "Connecting to ChatGPT",
 };
-function progress(text) {
+function progress(text, note) {
   if (text === "Listening…") return ui("listening");
+  // What the AI said about its last steps, while it decides on the next ones.
+  if (note) {
+    doingNow = tr(steps[text]);
+    return ui("thinking", note);
+  }
   if (Object.hasOwn(steps, text)) return status(tr(steps[text]));
   ui("answering", text);
 }
@@ -3858,7 +3863,7 @@ function connect() {
       // connects again.
       if (live === client) live = null;
     },
-    status: (text) => {
+    status: (text, note) => {
       // Somebody says something new in a live conversation. There are no words
       // to keep, and what was typed before must not stand in for them.
       if (request && hearsDirectly() && (text === "Listening…" || !busy))
@@ -3877,7 +3882,7 @@ function connect() {
       watchEscape();
       // The message stays open until it's clear that they didn't name a button.
       if (offers.length && !hearsDirectly() && text !== "Listening…") return;
-      progress(text);
+      progress(text, note);
     },
     displayVersion: () => displayVersion,
     frame: async (background = false, working = false) => {
