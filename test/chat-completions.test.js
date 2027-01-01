@@ -4,7 +4,7 @@ const { CustomGateway, Vercel } = require("../app/vercel");
 const { OpenRouter, OpenRouterText } = require("../app/openrouter");
 const { kind, trouble } = require("../app/trouble");
 const { translate } = require("../app/i18n");
-const { longPause } = require("../app/commands");
+const { longPause, repeatPause } = require("../app/commands");
 
 function makeClient(request, errors, Client = CustomGateway) {
   return new Client(
@@ -634,17 +634,16 @@ test("an AI that does the same thing over and over is stopped", async () => {
   const down = { action: "scroll", dy: 600, effect: "none" };
   const type = { action: "type", text: "The draft is ready.", effect: "none" };
   const press = (text) => ({ action: "press", text, effect: "none" });
-  const unsure = /can’t tell if it’s finished/;
   const loop = (plans) => (round) => plans[round % plans.length];
   for (const [plan, runs] of [
     // One more bottle of milk every time, in nearly the same place.
     [(round) => [click(57 + (round % 3))], 12],
-    // Something else came in between.
-    [(round) => [round === 2 ? type : click(57)], 6],
+    // Something new came in between, such as a date before the next months.
+    [(round) => [round === 2 ? type : click(57)], 15],
     // Typing the same again and again is never what somebody wants.
     [loop([[type]]), 5],
-    // The same two in turns: ten rounds, then the first one a sixth time.
-    [loop([[type], [click(970)]]), 10],
+    // The same two in turns. Neither is new after the first time.
+    [loop([[type], [click(970)]]), 11],
     [loop([[click(57), click(480)]]), 5],
     // The same value in one cell after another.
     [loop([[type, press("tab")]]), 12],
@@ -669,14 +668,75 @@ test("an AI that does the same thing over and over is stopped", async () => {
     client.done = (text) => done.push(text);
     await client.ask("Add milk and bananas to my cart");
     assert.equal(acted.length, runs);
-    if (runs === 20) assert.deepEqual(errors, [longPause]);
-    else {
-      assert.deepEqual(errors, []);
-      assert.match(done[0], unsure);
-      // The next request can continue from here.
-      assert.match(client.history.at(-1).content, unsure);
-    }
+    // The person decides if it goes on, and it's never shown as finished.
+    assert.deepEqual(errors, [runs === 20 ? longPause : repeatPause]);
+    assert.deepEqual(done, []);
   }
+});
+
+// Each round of a quiz or a long form ends with the same button. `plan` has the
+// other steps, and `allowed` says whether a person allowed a call.
+async function withNext(rounds, plan, { allowed } = {}) {
+  const next = { action: "click", x: 937, y: 920, effect: "send" };
+  const errors = [],
+    done = [];
+  let calls = 0,
+    sent = 0;
+  const client = makeClient(async () => {
+    const round = calls >> 1;
+    if (round === rounds)
+      return Response.json({
+        choices: [{ message: { content: "All done." } }],
+      });
+    const steps = [calls % 2 ? next : plan(round)];
+    const reply = await toolResponse(JSON.stringify({ steps })).json();
+    reply.choices[0].message.tool_calls[0].id = "call-" + calls++;
+    return Response.json(reply);
+  }, errors);
+  client.done = (text) => done.push(text);
+  client.bind = () =>
+    Object.assign(
+      async ([step]) => void (sent += step.y === next.y),
+      allowed && { allowed: () => allowed(calls) },
+    );
+  await client.ask("Finish this quiz");
+  return { sent, errors, done };
+}
+const choose = (y) => ({ action: "click", x: 157, y, effect: "none" });
+
+test("the same button after each new answer is no loop", async () => {
+  const places = [349, 203, 277, 422];
+  for (const plan of [
+    // Four places to choose from, in no fixed order.
+    (round) => choose(places[[0, 1, 2, 3, 1, 0, 3, 2][round]]),
+    (round) => ({ action: "type", text: "Answer " + round, effect: "none" }),
+  ])
+    assert.deepEqual(await withNext(8, plan), {
+      sent: 8,
+      errors: [],
+      done: ["All done."],
+    });
+  // With nothing new for five more rounds, the person looks.
+  assert.deepEqual(await withNext(8, () => choose(349)), {
+    sent: 5,
+    errors: [repeatPause],
+    done: [],
+  });
+});
+
+test("a step that the person allowed doesn’t count as repeated", async () => {
+  // They see each one before it's sent, so they can say no.
+  const plan = (round) => choose(round % 2 ? 203 : 349);
+  const all = { sent: 9, errors: [], done: ["All done."] };
+  assert.deepEqual(
+    await withNext(9, plan, { allowed: (calls) => calls % 2 === 0 }),
+    all,
+  );
+  // Saying yes to other steps doesn't cover this one.
+  const { sent, errors } = await withNext(9, plan, {
+    allowed: (calls) => calls % 2 === 1,
+  });
+  assert.deepEqual([sent, errors], [6, [repeatPause]]);
 });
 
 test("steps that weren’t sent don’t count as repeated", async () => {

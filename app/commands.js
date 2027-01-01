@@ -314,6 +314,10 @@ const maxSteps = 8;
 const maxRounds = 20;
 const longPause =
   "Paused · This is taking a while. Check the screen, then carry on if it’s going well.";
+// The AI may be finished without knowing, or it may be on the next page of a
+// form that looks the same. Only the person can tell.
+const repeatPause =
+  "Paused · Opensky did the same step several times and can’t tell if it’s finished. Check the screen, then carry on if there’s more to do.";
 const tool = {
   type: "function",
   name: "desktop",
@@ -643,4 +647,5 @@ module.exports = {
   maxSteps,
   maxRounds,
   longPause,
+  repeatPause,
 };

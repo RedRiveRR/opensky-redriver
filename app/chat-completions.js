@@ -19,6 +19,7 @@ const {
   repeats,
   maxRounds,
   longPause,
+  repeatPause,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { inPixels } = require("./scale");
@@ -340,13 +341,18 @@ class ChatCompletions {
           if (action === "type") typed.push(...wordsIn(text));
         note = noteIn(message.content, typed);
         const steps = view.forComparison(next.steps ?? []);
-        const same = (before) => repeats(before, steps);
-        const known = past.filter(same).length;
+        const same = (before) => repeats(before.steps, steps);
+        // The same button can end every page of a form. As long as something new
+        // comes in between, it's getting on.
+        const recent = past.slice(past.findLastIndex(({ fresh }) => fresh));
+        // Somebody who allowed a step saw it and decided on it.
+        const known = recent.filter((one) => !one.allowed && same(one)).length;
         const inARow =
           (movesOn(steps) ||
             (steps.length === 1 && steps[0].action === "click")) &&
-          past.slice(-known).every(same);
-        if (known >= (inARow ? mostInARow : mostRepeats)) return cannotTell();
+          recent.slice(-known).every(same);
+        if (known >= (inARow ? mostInARow : mostRepeats))
+          throw Error(repeatPause);
         const result = next.steps
           ? await view.act(next.steps)
           : box
@@ -355,7 +361,8 @@ class ChatCompletions {
         if (turn.signal.aborted) return;
         if (next.steps && !view.unsent) acted = true;
         // Scrolling on is no sign of trouble. One more item in the cart is.
-        if (!view.unsent && steps.some(leavesTraces)) past.push(steps);
+        if (!view.unsent && steps.some(leavesTraces))
+          past.push({ steps, fresh: !past.some(same), allowed: view.allowed });
         messages.at(-1).content.splice(1);
         messages.push(
           message,

@@ -696,6 +696,7 @@ class Guard {
       return [target(request, capture.refs).step];
     };
     run.unsent = unsent;
+    run.allowed = () => !!capture.allowed;
     return run;
   }
   // An app can react after the time it was given. Its result still counts then.
@@ -895,6 +896,7 @@ class Guard {
       if (!answer) throw Error("Action cancelled");
       allowed = this.answered = answer;
       this.allowedKind = kind;
+      if (capture) capture.allowed = true;
       signal.throwIfAborted();
       await this.delay(85);
       signal.throwIfAborted();

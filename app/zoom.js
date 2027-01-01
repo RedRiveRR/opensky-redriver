@@ -340,6 +340,11 @@ class View {
     return !!this.#last?.unsent?.();
   }
 
+  // Whether the person was asked about a step in that call and allowed it.
+  get allowed() {
+    return !!this.#last?.allowed?.();
+  }
+
   act(steps) {
     const run = this.#run;
     this.#run = this.#source = null;

@@ -899,6 +899,8 @@ const korean = {
     "반복되는 동작을 일시 중지했습니다. 계속하려면 요청하세요.",
   "Paused · This is taking a while. Check the screen, then carry on if it’s going well.":
     "일시 중지 · 시간이 오래 걸리고 있습니다. 화면을 확인하고 잘 진행되고 있으면 계속하세요.",
+  "Paused · Opensky did the same step several times and can’t tell if it’s finished. Check the screen, then carry on if there’s more to do.":
+    "일시 중지 · 같은 단계를 여러 번 했지만 끝났는지 알 수 없습니다. 화면을 확인하고 할 일이 남았으면 계속하세요.",
   "Paused · GNOME couldn’t confirm your keyboard layout.":
     "일시 중지 · GNOME에서 키보드 배열을 확인할 수 없습니다.",
 
@@ -1947,6 +1949,8 @@ const simplifiedChinese = {
     "已暂停重复的操作。如需继续，请告诉我。",
   "Paused · This is taking a while. Check the screen, then carry on if it’s going well.":
     "已暂停 · 这个任务用时较长。请查看屏幕，如果进展顺利，请选择“继续”。",
+  "Paused · Opensky did the same step several times and can’t tell if it’s finished. Check the screen, then carry on if there’s more to do.":
+    "已暂停 · Opensky 多次执行了同一步骤，无法确定是否已完成。请查看屏幕，如果还有未完成的操作，请选择“继续”。",
   "Paused · GNOME couldn’t confirm your keyboard layout.":
     "已暂停 · GNOME 无法确认当前的键盘布局。",
 
@@ -3051,6 +3055,8 @@ const traditionalChinese = {
     "已暫停重複的操作。如需繼續，請告訴我。",
   "Paused · This is taking a while. Check the screen, then carry on if it’s going well.":
     "已暫停 · 這項工作需要較長時間。請查看螢幕，如果進展順利，請選擇「繼續」。",
+  "Paused · Opensky did the same step several times and can’t tell if it’s finished. Check the screen, then carry on if there’s more to do.":
+    "已暫停 · Opensky 多次執行了同一步驟，無法確定是否已完成。請查看螢幕，如果還有未完成的操作，請選擇「繼續」。",
   "Paused · GNOME couldn’t confirm your keyboard layout.":
     "已暫停 · GNOME 無法確認目前的鍵盤配置。",
 

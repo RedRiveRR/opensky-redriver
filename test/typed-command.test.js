@@ -7,7 +7,7 @@ const { createRequire } = require("node:module");
 const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
-const { longPause } = require("../app/commands");
+const { longPause, repeatPause } = require("../app/commands");
 const { Subscription } = require("../app/codex");
 
 function loadCommand(t, Client, driver = {}, cursor, options = {}) {
@@ -399,7 +399,10 @@ test("AIs that button names don’t help never get them, whatever was saved", as
     }
 });
 
-test("a request that takes long pauses and carries on where it was", async (t) => {
+test("a request that takes long or repeats itself pauses and carries on where it was", async (t) => {
+  for (const pause of [longPause, repeatPause]) await carriesOn(t, pause);
+});
+async function carriesOn(t, pause) {
   const asked = [];
   class Client {
     constructor(_, callbacks) {
@@ -407,7 +410,7 @@ test("a request that takes long pauses and carries on where it was", async (t) =
     }
     async ask(text) {
       asked.push(text);
-      this.error(longPause);
+      this.error(pause);
     }
     close() {}
     interrupt() {}
@@ -417,10 +420,7 @@ test("a request that takes long pauses and carries on where it was", async (t) =
   const { kind, notice } = command.last();
   assert.equal(kind, "notice");
   assert.equal(notice.title, "Paused");
-  assert.equal(
-    notice.text,
-    "This is taking a while. Check the screen, then carry on if it’s going well.",
-  );
+  assert.equal(notice.text, pause.replace("Paused · ", ""));
   assert.deepEqual(
     [notice.left, notice.right],
     [
@@ -432,7 +432,7 @@ test("a request that takes long pauses and carries on where it was", async (t) =
   await command.next("carry");
   assert.match(asked[1], /^Carry on with this request.*Fill in the list$/);
   command.stop();
-});
+}
 
 test("a pause never looks like a finished request", async (t) => {
   for (const message of [

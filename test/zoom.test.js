@@ -912,3 +912,15 @@ test("a corrected plan keeps the close-up and the screen it came from", async ()
   assert.match(corrected.at(-1).text, /Nothing ran.*one step/s);
   assert.deepEqual([log.errors, log.done], [[], ["Finished"]]);
 });
+
+test("the view passes on whether the person allowed the last call", async () => {
+  for (const allowed of [undefined, () => false, () => true]) {
+    const { callbacks } = setup();
+    callbacks.bind = () => Object.assign(async () => {}, { allowed });
+    const view = new View(callbacks);
+    assert.equal(view.allowed, false);
+    await view.read(() => true);
+    await view.act(view.resolve([click]).steps);
+    assert.equal(view.allowed, !!allowed?.());
+  }
+});

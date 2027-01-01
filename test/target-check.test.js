@@ -2103,6 +2103,22 @@ test("only a call that didn't run can come again", async () => {
     assert.equal(desk.guard.unfinished, true);
   }
 });
+test("a call says whether the person allowed a step in it", async () => {
+  for (const review of [false, true]) {
+    const desk = desktop({ time: { review } });
+    await desk.look();
+    const { guard } = desk;
+    const first = guard.bind(guard.observation.frame, async ([step]) => {
+      await guard.before(step, fine);
+    });
+    assert.equal(first.allowed(), false);
+    await first([click]);
+    assert.equal(first.allowed(), review);
+    // An answer never counts for the next call.
+    await desk.look();
+    assert.equal(guard.bind(guard.observation.frame, fine).allowed(), false);
+  }
+});
 test("on Linux, text doesn't follow the person after a click that changed nothing", async () => {
   const window = { source: "42", frame: places.browser };
   const go = async ({ still = true, now = window, act }) => {
