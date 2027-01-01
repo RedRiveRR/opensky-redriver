@@ -174,7 +174,7 @@ const {
 const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
-const { clickPatch, pointTarget } = require("./controls/map");
+const { clickPatch, pointTarget, workPlace } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const { learningCommand, WorkflowLesson } = require("./workflow-learning");
@@ -760,11 +760,16 @@ const guard = new Guard({
   inFront: frontNow,
   mouse: () => (ownPointer ? null : pointerAt),
   reviewMode,
-  patchMatches,
+  patchMatches: (old, now, step, area, except) =>
+    patchMatches(old, now, step, area, except, workHere()),
   leftText,
   smallChange,
-  movement,
+  movement: (step, area, box) => movement(step, area, box, workHere()),
 });
+// Where no taskbar is in the picture, or nobody knows where it is, it all counts.
+function workHere() {
+  return windowOnly.active || compositor ? undefined : workPlace(shared());
+}
 function reviewMode() {
   return reviewLevel(config);
 }

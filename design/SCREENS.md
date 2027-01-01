@@ -2,14 +2,14 @@
 
 # Every screen
 
-120 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+121 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (19)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
 - [The bar](#the-bar) (12)
-- [Asking first](#asking-first) (8)
+- [Asking first](#asking-first) (9)
 - [On screen marks](#on-screen-marks) (4)
 - [Settings](#settings) (26)
 - [Menus](#menus) (6)
@@ -340,6 +340,12 @@
 `ask-type` · Shows the exact words.
 
 <img src="screens/ask-type.jpg" width="500" alt="Type" />
+
+### Asked again
+
+`ask-again` · “Allow” counts only for what was there. Says why the same question comes back.
+
+<img src="screens/ask-again.jpg" width="500" alt="Asked again" />
 
 ### Pay
 

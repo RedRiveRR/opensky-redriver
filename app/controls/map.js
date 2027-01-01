@@ -215,8 +215,17 @@ function findLabel(items, { label, button }) {
   });
   return only(matches);
 }
+// The part of a display that windows get, in thousandths like a step. The
+// taskbar, the Dock and the menu bar are outside.
+const workPlace = ({ bounds: b, workArea: a }) => ({
+  x: ((a.x - b.x) * 1000) / b.width,
+  y: ((a.y - b.y) * 1000) / b.height,
+  w: (a.width * 1000) / b.width,
+  h: (a.height * 1000) / b.height,
+});
 module.exports = {
   clickPatch,
+  workPlace,
   controlMap,
   center,
   focusData,

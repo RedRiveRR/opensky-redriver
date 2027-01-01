@@ -597,6 +597,18 @@ test("the question names the action and shows the exact words", () => {
   );
 });
 
+test("a question that comes again says why", () => {
+  const ask = (again, rest) =>
+    question({ step: click(), item: item("Send"), again, ...rest }, tr).details;
+  const why = "The screen changed after your answer, so Opensky asks again.";
+  assert.equal(ask(true, { app: chat }), "In Slack.\n" + why);
+  assert.equal(ask(true), why);
+  assert.equal(ask(false, { app: chat }), "In Slack.");
+  assert.match(
+    ask(true, { kind: "send", words: "Hi" }),
+    /^“Hi”\n.+\n.+again\.$/,
+  );
+});
 test("Page Up and Page Down keep their two-word names in a question", () => {
   const ask = (text, platform) =>
     question({ step: press(text), kind: "unknown" }, tr, { platform }).title;

@@ -296,6 +296,8 @@ class Guard {
     this.asWas = null;
     this.lost = this.unseen = this.strayed = false;
     this.skipped = this.unplaced = this.answered = this.unfinished = false;
+    // What they allowed, if it changed before it was sent. See lookAgain.
+    this.asked = null;
     this.looks = this.unclear = 0;
     this.unmeasured = false;
     // Where Opensky's own click put the cursor, while nothing can have moved it.
@@ -828,7 +830,13 @@ class Guard {
         throw Error("Paused · That action had no visible effect.");
       }
     }
-    const review = needsReview(step, item);
+    // They allowed the same before, but it changed and wasn't sent.
+    const { asked } = this;
+    const again = !!asked?.ids.some((one) =>
+      [signature(step, item), signature(step)].some((now) => repeats(now, one)),
+    );
+    if (again) this.asked = null;
+    const review = again || needsReview(step, item);
     if (step.action === "move" && step.x != null && observation) {
       const now = await this.read();
       signal.throwIfAborted();
@@ -861,11 +869,14 @@ class Guard {
     const app = review && !background ? this.front() : null;
     const near = (other) => item && Math.abs(other.y - item.y) < 300;
     const around = items.filter(near).map(({ name }) => name);
-    const kind = review ? cost(step, { item, around, app }) : null;
+    // The AI can't make that question go away or sound harmless.
+    const kind =
+      (again && asked.kind) ||
+      (review ? cost(step, { item, around, app }) : null);
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
-    if (review && (requireReview || this.asks(step, item, kind))) {
+    if (review && (again || requireReview || this.asks(step, item, kind))) {
       const typed = this.typed;
       const words = await this.written(app, item);
       signal.throwIfAborted();
@@ -878,11 +889,12 @@ class Guard {
         app,
         words,
         strict: needsNumber(step, kind),
+        again,
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");
-      allowed = answer;
-      this.answered = true;
+      allowed = this.answered = answer;
+      this.allowedKind = kind;
       signal.throwIfAborted();
       await this.delay(85);
       signal.throwIfAborted();
@@ -895,7 +907,8 @@ class Guard {
     }
     const before = { frame, target: item?.target };
     // Someone chose or allowed exactly this one, so no other one will do.
-    before.exact = !!(goal || allowed || background || observation?.exact);
+    before.chosen = !!(goal || background || observation?.exact);
+    before.exact = before.chosen || !!allowed;
     before.unique = item?.unique;
     before.place = {
       check,
@@ -1241,8 +1254,6 @@ class Guard {
       !step ||
       !observation ||
       this.looks >= 2 ||
-      // Someone allowed exactly what they saw.
-      this.answered ||
       capture?.goal ||
       this.scope?.active
     )
@@ -1278,6 +1289,13 @@ class Guard {
     if (!(await stayed())) return null;
     signal.throwIfAborted();
     this.looks++;
+    // Someone allowed exactly what they saw. Their answer never counts for what
+    // is there now, so the same step asks them again.
+    if (this.answered)
+      this.asked = {
+        ids: [this.attempt, signature(step)],
+        kind: this.allowedKind,
+      };
     if (keys(step)) this.held = kindOf(step);
     this.skipped = this.unfinished = true;
     this.unplaced ||=
@@ -1321,14 +1339,18 @@ class Guard {
     if (!sameWindow(seen, now)) return false;
     if (!keys(step)) return true;
     if (keyArea(seen, now) === false) return false;
-    return this.idle({ ...seen, at: hands?.at }, now);
+    // Clicking Allow, or pressing its shortcut, isn't about the app.
+    const answer = this.answered || {};
+    return this.idle({ ...seen, at: hands?.at }, now, answer);
   }
   // Whether nobody clicked or pressed a key from one count to the next. Where
   // nobody counts, the system may still tell.
-  idle(from, to) {
+  idle(from, to, answer = {}) {
     if ([from, to].some((at) => at?.clicks == null || at.strokes == null))
       return this.untouched(from?.at ?? -Infinity);
-    return from.clicks === to.clicks && from.strokes === to.strokes;
+    return ["clicks", "strokes"].every(
+      (k) => to[k] - from[k] === (answer[k] ?? 0),
+    );
   }
   // Typing takes a while, and by clicking the person can choose another box, or
   // another chat in the same one. Call this before each part of the text. A page
@@ -1372,7 +1394,7 @@ class Guard {
     if (target && same !== "late" && same !== true) {
       target = await this.sameControl(before, step);
       same = target && (await matches());
-      if (same !== true) before.exact ? stale() : redrawn(step);
+      if (same !== true) before.chosen ? stale() : redrawn(step);
     }
     if (same === "late") {
       // Pixels alone can't confirm a control after a redraw or tell whether

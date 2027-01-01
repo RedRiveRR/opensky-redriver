@@ -801,6 +801,8 @@ const korean = {
   "Opensky will click “{name}” in {app}.":
     "Opensky가 {app}에서 “{name}”을(를) 클릭합니다.",
   "Opensky will click “{name}”.": "Opensky가 “{name}”을(를) 클릭합니다.",
+  "The screen changed after your answer, so Opensky asks again.":
+    "답변한 뒤 화면이 바뀌어 Opensky가 다시 묻습니다.",
   "Opensky can’t read what this button does. Check the picture first.":
     "Opensky가 이 버튼의 기능을 읽을 수 없습니다. 먼저 그림을 확인하세요.",
   "Pay for this?": "결제할까요?",
@@ -1884,6 +1886,8 @@ const simplifiedChinese = {
   "Opensky will click “{name}” in {app}.":
     "Opensky 将在 {app} 中点按“{name}”。",
   "Opensky will click “{name}”.": "Opensky 将点按“{name}”。",
+  "The screen changed after your answer, so Opensky asks again.":
+    "你回答后屏幕发生了变化，因此 Opensky 再次询问。",
   "Opensky can’t read what this button does. Check the picture first.":
     "Opensky 无法识别这个按钮的作用。请先查看图片。",
   "Pay for this?": "要付款吗？",
@@ -2986,6 +2990,8 @@ const traditionalChinese = {
   "Opensky will click “{name}” in {app}.":
     "Opensky 會在 {app} 中按一下「{name}」。",
   "Opensky will click “{name}”.": "Opensky 會按一下「{name}」。",
+  "The screen changed after your answer, so Opensky asks again.":
+    "你回答後畫面有變化，因此 Opensky 再次詢問。",
   "Opensky can’t read what this button does. Check the picture first.":
     "Opensky 無法辨識這個按鈕的作用。請先查看圖片。",
   "Pay for this?": "要付款嗎？",

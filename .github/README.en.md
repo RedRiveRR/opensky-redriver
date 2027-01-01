@@ -35,6 +35,8 @@ The pictures come from the design files.
 
 - **Clicks landed on the wrong button.** Answers in pixels were read as 0 to 1000. In the same test, GPT-6 Luna hit 2 of 24 keys before and hits all 24 now.
 - **Close-up steps** had the same mistake.
+- **A step you allowed could pause.** If something around the button changed as you pressed **Allow**, the request stopped, and **Carry on** could end the same way. Now the AI looks again, and Opensky asks you again and says why. Your earlier answer never counts for the new picture.
+- **The taskbar could hold up a button beside it.** When the clock or its icons changed, the button right above them counted as changed too.
 - **An update could have removed these changes.** Opensky no longer offers the original’s installer and only looks at the releases of this repository.
 - **Some tests failed for no reason.** Two tests failed when the computer was busy or another window was in front.
 

@@ -3980,6 +3980,16 @@
                   "Shared with Sam",
                 ),
               ),
+            again: () =>
+              go(() =>
+                yesno(
+                  "Click “Submit”?",
+                  "In Google Chrome.<br>The screen changed after your answer, so Opensky asks again.",
+                  "Cancel",
+                  '<div class="pic"><u>Submit<span class="ring"></span></u></div>',
+                  "Submitted",
+                ),
+              ),
             atype: () =>
               go(() =>
                 yesno(
@@ -5895,6 +5905,12 @@
               () => mode("aclick"),
             ],
             ["ask-type", "Type", "Shows the exact words.", () => mode("atype")],
+            [
+              "ask-again",
+              "Asked again",
+              "“Allow” counts only for what was there. Says why the same question comes back.",
+              () => mode("again"),
+            ],
             [
               "ask-pay",
               "Pay",

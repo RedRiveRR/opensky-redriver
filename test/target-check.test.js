@@ -4,6 +4,7 @@ const { readFileSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const { compileFunction } = require("node:vm");
 const { Guard } = require("../app/controls/guard");
+const { workPlace } = require("../app/controls/map");
 
 // The real picture comparison and the real Guard, on a drawn desktop. Pictures
 // are bitmaps in memory. Nothing here reads or touches a real screen.
@@ -72,6 +73,9 @@ const places = {
   words: box(210, 66, 120, 20),
   browser: box(0, 30, 1200, 860),
   bar: box(600, 40, 240, 42),
+  // Right above the taskbar, and what's on it there.
+  submit: box(1240, 810, 90, 32),
+  tray: box(1200, 866, 200, 20),
   // In another window, right beside the browser.
   terminal: box(1220, 300, 200, 200),
 };
@@ -135,12 +139,13 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
       desk.onRead?.(desk.reads);
       return desk.picture();
     },
-    patchMatches,
+    patchMatches: (old, now, step, area, except) =>
+      patchMatches(old, now, step, area, except, desk.work),
     leftText,
     smallChange,
-    movement,
+    movement: (step, area, box) => movement(step, area, box, desk.work),
     longest: () => desk.longest,
-    approve: async () => approve(desk),
+    approve: async (proposal) => approve(desk, proposal),
     showLabel() {},
     delay: async () => {
       desk.waits++;
@@ -1479,10 +1484,11 @@ test("a control that its page put there anew is clicked once", async () => {
     const twice = await start({ link, again: link ? false : "changed" });
     assert.match(await again(twice), /was not sent.*Inspect/);
     assert.deepEqual(twice.sent, ["old", "new"]);
-    // The person allowed exactly the one they saw, or chose it by its number.
+    // The person allowed exactly the one they saw, so the new one is asked about.
     const allowed = await start({ link }, { time: { review: true } });
-    assert.equal(await again(allowed), null);
+    assert.match(await again(allowed), /was not sent.*Inspect/);
     assert.deepEqual(allowed.sent, ["old"]);
+    // Or they chose it by its number.
     const chosen = await start({ link });
     const { run } = chosen;
     chosen.run = () => true;
@@ -1789,7 +1795,7 @@ test("text that never gets through isn't tried forever, even if the click works"
     await desk.guard.after(type, undefined, { settle: true });
   }
 });
-test("another window, the person's own click and an answered question still end it", async () => {
+test("another window and the person's own click still end it", async () => {
   // Another window or box has the keyboard.
   for (const focus of [
     { window: "chat", frame: places.browser, field: search },
@@ -1819,13 +1825,6 @@ test("another window, the person's own click and an answered question still end 
     desk.draw("video", 60);
     assert.equal(await skip(desk, type), null);
   }
-  // They allowed exactly what they saw.
-  const asked = desktop({
-    time: { review: true },
-    approve: (desk) => (desk.draw("button", 60), true),
-  });
-  await asked.look();
-  assert.equal(await skip(asked, click), null);
   // Stop, and anything that isn't a changed picture.
   const stopped = desktop();
   await stopped.look();
@@ -1834,6 +1833,138 @@ test("another window, the person's own click and an answered question still end 
   stopped.onWait = () => stopped.guard.reset();
   await assert.rejects(stopped.guard.lookAgain(error), /abort/i);
   assert.equal(await stopped.guard.lookAgain(Error("Cancelled")), null);
+});
+test("the taskbar doesn't hold up a button right above it", async () => {
+  // The clock goes on and its icons come and go. No window is there.
+  const work = workPlace({
+    bounds: { x: 1440, y: 0, width: 1440, height: 900 },
+    workArea: { x: 1440, y: 0, width: 1440, height: 852 },
+  });
+  assert.deepEqual(work, { x: 0, y: 0, w: 1000, h: (852 * 1000) / 900 });
+  const submit = { action: "click", x: 892, y: 918 };
+  for (const review of [false, true]) {
+    const start = async (then) => {
+      const desk = desktop({
+        time: { review },
+        approve: (desk) => (review && desk.draw(then, 60), true),
+      });
+      desk.work = work;
+      await desk.look();
+      if (!review) desk.draw(then, 60);
+      return desk;
+    };
+    const desk = await start("tray");
+    await desk.guard.before(submit, fine);
+    // The button itself still counts, and so does the taskbar for its own icons.
+    assert.match(await skip(await start("submit"), submit), /was not sent/);
+    const icon = { ...submit, y: 972 };
+    assert.match(await skip(await start("tray"), icon), /was not sent/);
+  }
+  // Also while Opensky watches whether the place ever stands still.
+  const compare = movement(submit, null, null, work);
+  const desk = desktop();
+  let found;
+  for (let i = 0; found === undefined; i++) {
+    desk.draw("tray", i % 2 ? 60 : 200);
+    found = compare(desk.picture());
+  }
+  assert.equal(found, null);
+});
+// They allowed exactly what they saw, so that answer never counts for anything
+// else. Opensky looks again and asks again instead of giving up.
+test("a button that changed after Allow isn't clicked until the person allows the new one", async () => {
+  const questions = [];
+  let shade = 60;
+  const desk = desktop({
+    time: { review: true },
+    approve: (desk, { again }) => {
+      questions.push(!!again);
+      desk.clicks++;
+      if (shade) desk.draw("button", shade);
+      return { clicks: 1, strokes: 0 };
+    },
+  });
+  await desk.look();
+  assert.match(await skip(desk, click), /was not sent.*decide again/);
+  // The same picture as the new question. Only now it goes ahead.
+  shade = 0;
+  await desk.look();
+  await desk.guard.before(click, fine);
+  assert.deepEqual(questions, [false, true], "It says why it asks again");
+  // It isn't said about another step, and not forever.
+  desk.guard.reset();
+  for (shade of [90, 120]) {
+    await desk.look();
+    assert(await skip(desk, click));
+  }
+  shade = 150;
+  await desk.look();
+  assert.equal(await skip(desk, click), null, "It asks three times at most");
+  desk.guard.reset();
+  shade = 180;
+  await desk.look();
+  assert(await skip(desk, click));
+  shade = 0;
+  await desk.look();
+  questions.length = 0;
+  await desk.guard.before({ ...click, x: 300 }, fine);
+  assert.deepEqual(questions, [false]);
+});
+test("the AI can't skip the new question by calling the same click harmless", async () => {
+  const asked = [];
+  const time = { review: true };
+  const desk = desktop({
+    time,
+    approve: (desk, { kind, strict }) => {
+      if (!asked.length) desk.draw("button", 60);
+      asked.push([kind, strict]);
+      return true;
+    },
+  });
+  await desk.look();
+  assert(await skip(desk, { ...click, effect: "pay" }));
+  // By itself, this one would go ahead without a question.
+  time.review = false;
+  await desk.look();
+  // Nor by doing something else first.
+  await desk.guard.before({ action: "click", x: 300, y: 500 }, fine);
+  assert.equal(asked.length, 1);
+  await desk.guard.before({ ...click, effect: "none" }, fine);
+  assert.deepEqual(asked, [
+    ["pay", true],
+    ["pay", true],
+  ]);
+  await desk.guard.before({ ...click, effect: "none" }, fine);
+  assert.equal(asked.length, 2, "Only the next one");
+});
+test("a key that was allowed is asked about again, unless the person did more than answer", async () => {
+  for (const [answer, more, ends] of [
+    [{ clicks: 1, strokes: 0 }, null, false],
+    [{ clicks: 0, strokes: 2 }, null, false],
+    [{ clicks: 1, strokes: 0 }, (desk) => desk.clicks++, true],
+    [{ clicks: 1, strokes: 0 }, (desk) => desk.strokes++, true],
+    [
+      { clicks: 1, strokes: 0 },
+      (desk) => (desk.focus = { ...desk.focus, window: "chat" }),
+      true,
+    ],
+  ]) {
+    const desk = desktop({
+      time: { review: true },
+      approve: (desk) => {
+        desk.clicks += answer.clicks;
+        desk.strokes += answer.strokes;
+        desk.draw("words", 60);
+        return answer;
+      },
+    });
+    await desk.look();
+    // After the question is gone and its last look, while Opensky waits.
+    const error = await desk.guard.before(enter, fine).catch((e) => e);
+    assert.match(error.message, changed);
+    desk.onWait = (waits) => waits && more?.(desk);
+    assert.equal(!(await desk.guard.lookAgain(error)), ends);
+  }
 });
 test("what the person does while Opensky waits for calm counts too", async () => {
   const chat = { window: "chat", frame: places.browser, field: search };
@@ -2133,7 +2264,7 @@ test("the AI looks again if something else is there on a lively page", async () 
   assert(desk.waits - waits < 10);
   await desk.look();
   await press(desk);
-  // Not forever, and never after the person allowed what they saw.
+  // Not forever.
   for (let i = 0; i < 2; i++) {
     desk.draw("label", 60 - i * 40);
     assert.equal(!(await skip(desk, button)), i > 0);
@@ -2141,7 +2272,7 @@ test("the AI looks again if something else is there on a lively page", async () 
   }
   const asked = await lively({ known: false, time: { review: true } });
   asked.draw("label", 120);
-  assert.equal(await skip(asked, button), null);
+  assert.match(await skip(asked, button), /was not sent.*decide again/);
 });
 
 test("something that only passes over the button doesn't stop the click", async () => {

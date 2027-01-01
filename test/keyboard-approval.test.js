@@ -56,7 +56,11 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
       systemPreferences: { isTrustedAccessibilityClient: () => true },
       screen: {
         getPrimaryDisplay: () =>
-          state.displays?.[0] ?? { bounds, scaleFactor: 1 },
+          state.displays?.[0] ?? {
+            bounds,
+            workArea: state.workArea ?? bounds,
+            scaleFactor: 1,
+          },
         getAllDisplays: () => state.displays ?? [],
         getDisplayMatching: ({ x, width }) =>
           state.displays.findLast((d) => d.bounds.x <= x + width / 2),
@@ -108,7 +112,12 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
     "./controls/review": {
       reviewing: () => false,
       reviewCount: () => 0,
-      patchMatches: (a, b) => a === b,
+      patchMatches: (a, b, _step, _area, _except, work) => {
+        state.compared = work;
+        return a === b;
+      },
+      // Nothing here ever keeps moving.
+      movement: () => () => null,
       async approve({ step }) {
         state.approvals.push(step.action);
         if (step.action !== "click") await state.onReview?.();
@@ -833,6 +842,14 @@ test("the shared pointer goes back for the look after Allow, and only on Linux",
     assert.deepEqual(desk.moves.slice(2), [back]);
     assert.equal(desk.clicks.length, 1);
   }
+});
+
+test("the comparison knows where the taskbar is", async () => {
+  const desk = desktop("win32");
+  desk.workArea = { x: 0, y: 0, width: 1000, height: 950 };
+  await desk.guard.observe(String(desk.frame));
+  await desk.act([click]);
+  assert.deepEqual(desk.compared, { x: 0, y: 0, w: 1000, h: 950 });
 });
 
 test("a focus ring on an unchanged checkbox cannot authorize the next keystroke", async () => {

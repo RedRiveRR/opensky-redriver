@@ -16,6 +16,8 @@ const { windowsApps, openWindowsApp } = require("../app/windows-apps");
 // Run the real request, review and input code on a simulated Windows desktop.
 // Time only passes while Opensky waits, so every race here happens every time.
 const [ENTER, SHIFT, CTRL, A, N] = [13, 16, 17, 65, 78];
+// A display always says what its taskbar leaves for windows.
+const real = (display) => ({ workArea: display.bounds, ...display });
 function desktop(t, { locale = "en", gap = 8, access } = {}) {
   const state = {
     now: 0,
@@ -173,8 +175,8 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         isRegistered: (key) => state.shortcuts.has(key),
       },
       screen: {
-        getPrimaryDisplay: () => state.display ?? { id: 1, bounds },
-        getAllDisplays: () => state.displays ?? [{ id: 1, bounds }],
+        getPrimaryDisplay: () => real(state.display ?? { id: 1, bounds }),
+        getAllDisplays: () => (state.displays ?? [{ id: 1, bounds }]).map(real),
         getCursorScreenPoint: () => state.cursor ?? { x: 500, y: 500 },
         getDisplayMatching: (rect) => nearest(state.displays, rect),
         getDisplayNearestPoint: ({ x, y }) =>
@@ -252,6 +254,8 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
       reviewing: () => false,
       reviewCount: () => 0,
       patchMatches: (a, b, step) => state.patchMatches?.(a, b, step) ?? a === b,
+      // Nothing here ever keeps moving.
+      movement: () => () => null,
       async approve(proposal, __, { onShortcut }) {
         state.proposal = proposal;
         state.asked = true;

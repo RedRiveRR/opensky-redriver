@@ -35,6 +35,8 @@ Resimler tasarım dosyalarından alındı.
 
 - **Tıklamalar yanlış düğmeye gidiyordu.** Piksel veren modellerin cevabı 0–1000 ölçeğinde okunuyordu. GPT-6 Luna aynı testte 24 tuşun 2’sini tutturuyordu, şimdi 24’ünü tutturuyor.
 - **Yakından bakma adımları** da aynı ölçek hatasını taşıyordu.
+- **İzin verdiğin adım duraklıyordu.** **Allow**’a bastığın sırada düğmenin çevresi değiştiyse istek duruyor, **Carry on** da işe yaramayabiliyordu. Artık yapay zekâ yeniden bakıyor ve Opensky nedenini söyleyip sana tekrar soruyor. Eski iznin yeni görüntü için sayılmıyor.
+- **Görev çubuğu yanındaki düğmeyi engelleyebiliyordu.** Saat ve simgeler değişince, hemen üstündeki düğme de değişmiş sayılıyordu.
 - **Güncelleme, değişiklikleri silebilirdi.** Opensky artık orijinalin kurulum dosyasını önermiyor, yalnızca bu deponun sürümlerine bakıyor.
 - **Bazı testler boşuna kalıyordu.** İki test, bilgisayar yoğunken ya da önde başka bir pencere varken hata veriyordu.
 

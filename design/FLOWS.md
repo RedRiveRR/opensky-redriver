@@ -204,6 +204,7 @@ Stop works from every state and goes straight to Idle.
 | Answer | Then | Screen |
 | --- | --- | --- |
 | **Allow**, by click, keyboard or voice | Does it, then checks that it worked | `bar-working` |
+| **Allow**, but the place changed before the click | Clicks nothing. The AI looks again, and the same question says why it’s back | `ask-again` |
 | The other button | Stops, keeps the work and offers it again | `ask-cancelled` |
 | Nothing for 24 seconds | Cancels, says nothing was sent | `ask-timeout` |
 | Moving the mouse somewhere else | Nothing. The question stays until it’s answered or times out | |

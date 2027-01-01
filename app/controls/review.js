@@ -15,7 +15,7 @@ const { everywhere, onTop } = require("../visibility");
 // `area` is the place that gets the keys, in thousandths of the screen like a
 // step. Its edge is included, where a ring or a warning would be drawn.
 const edge = 4;
-function placeOf({ width, height }, step, area) {
+function placeOf({ width, height }, step, area, work) {
   if (area) {
     const left = Math.max(0, Math.floor((area.x * width) / 1000) - edge),
       top = Math.max(0, Math.floor((area.y * height) / 1000) - edge);
@@ -28,9 +28,26 @@ function placeOf({ width, height }, step, area) {
       height: Math.min(height, bottom) - top,
     };
   }
-  return step.action.includes("click")
-    ? around({ width, height }, step, clickPatch)
-    : null;
+  if (!step.action.includes("click")) return null;
+  const patch = around({ width, height }, step, clickPatch);
+  return work ? inWork(patch, { width, height }, step, work) : patch;
+}
+// Icons and the clock in the taskbar change at any time, and nothing there can
+// cover a button next to it. So they only count for a click on the taskbar.
+function inWork(patch, { width, height }, step, work) {
+  const left = Math.round((work.x * width) / 1000),
+    top = Math.round((work.y * height) / 1000),
+    right = Math.round(((work.x + work.w) * width) / 1000),
+    bottom = Math.round(((work.y + work.h) * height) / 1000);
+  const x = (step.x * width) / 1000,
+    y = (step.y * height) / 1000;
+  if (x < left || x >= right || y < top || y >= bottom) return patch;
+  const from = { x: Math.max(patch.x, left), y: Math.max(patch.y, top) };
+  return {
+    ...from,
+    width: Math.min(patch.x + patch.width, right) - from.x,
+    height: Math.min(patch.y + patch.height, bottom) - from.y,
+  };
 }
 // A patch of this size with the point in its middle, as far as the edges allow.
 function around({ width, height }, { x, y }, patch) {
@@ -45,11 +62,11 @@ function around({ width, height }, { x, y }, patch) {
     height: h,
   };
 }
-function region(frame, step, marker, area) {
+function region(frame, step, marker, area, work) {
   const image = nativeImage.createFromDataURL(frame);
   const { width, height } = image.getSize();
   if (!width || !height) throw Error("Cannot check the current screen.");
-  const place = placeOf({ width, height }, step, area);
+  const place = placeOf({ width, height }, step, area, work);
   if (!place) return image;
   if (marker) {
     marker.x =
@@ -73,11 +90,12 @@ function litUp(size, click) {
   });
 }
 // With `except`, whether everything but what's around that click is the same.
-function patchMatches(old, current, step, area, except) {
+// `work` is what windows get of the screen. See workPlace in map.js.
+function patchMatches(old, current, step, area, except, work) {
   if (!old || !current) return false;
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
-  const a = region(old, step, null, area),
-    b = region(current, step, null, area);
+  const a = region(old, step, null, area, work),
+    b = region(current, step, null, area, work);
   const size = a.getSize(),
     other = b.getSize();
   if (size.width !== other.width || size.height !== other.height) return false;
@@ -121,7 +139,7 @@ const differs = (a, b, i) => apart(a, b, i) > 84;
 // `itself` means that the spot moves too, such as a button that glows.
 const small = { width: 32, height: 16 };
 const block = 8;
-function movement(step, area, box) {
+function movement(step, area, box, work) {
   let size, place, inSpot, limit, first, second;
   let rounds = 0,
     lively = 0,
@@ -134,7 +152,7 @@ function movement(step, area, box) {
     if (!width || !height) return null;
     if (!size) {
       size = { width, height };
-      place = placeOf(size, step, area);
+      place = placeOf(size, step, area, work);
       if (!place) return null;
       const spot = box ? inside(size, box) : around(size, step, small);
       const right = spot.x + spot.width,

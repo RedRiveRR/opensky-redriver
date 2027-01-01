@@ -59,7 +59,7 @@ const verbs = {
   right_click: "Right-click “{name}”?",
 };
 function question(
-  { step, item, kind, app, words = "", strict, browser },
+  { step, item, kind, app, words = "", strict, browser, again },
   tr,
   { number, keys = "", platform = process.platform } = {},
 ) {
@@ -160,6 +160,14 @@ function question(
     details += "\n" + tr("Inside “{scope}”.", { scope: visible(item.scope) });
   if (browser && (action === "type" || action === "select"))
     details += "\n“" + visible(step.text) + "”";
+  // Otherwise the same question twice looks as if the first answer got lost.
+  if (again)
+    details = [
+      details,
+      tr("The screen changed after your answer, so Opensky asks again."),
+    ]
+      .filter(Boolean)
+      .join("\n");
   no = tr(no);
   const say = (number) => tr("Allow {number}", { number });
   // With a number, the question can be answered by voice.
